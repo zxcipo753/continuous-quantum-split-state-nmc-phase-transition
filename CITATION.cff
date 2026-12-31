@@ -10,7 +10,7 @@ authors:
   - given-names: Peiwei
     family-names: Wu
     orcid: "https://orcid.org/0009-0008-3096-1669"
-version: "1.0.0"
+version: "1.1.0"
 date-released: "2026-12-31"
 repository-code: "https://github.com/zxcipo753/continuous-quantum-split-state-nmc-phase-transition"
 license: MIT
@@ -22,3 +22,5 @@ keywords:
   - diamond norm
   - quantum authentication
   - learning with errors
+  - three-share codes without setup
+  - quantum side information

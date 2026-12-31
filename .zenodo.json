@@ -12,13 +12,13 @@
       "affiliations": []
     }
   ],
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publication_date": "2026-12-31",
   "upload_type": "publication",
   "publication_type": "preprint",
   "access_right": "open",
   "license": "cc-by-4.0",
-  "description": "For one quantum message issued in two shares, we prove that the statistical capacity at a fixed horizon of T calls is 1/(T+1), whereas under post-quantum decisional LWE a uniform public reference string permits aggregate rate tending to one for every polynomial horizon. Each live call consumes its submissions. Success delivers a quantum answer and permits another call. Rejection permanently disables the decoder. The observer receives the ordered record together with an untouched reference R. An ideal channel can route the input once and supply jointly entangled replacements elsewhere. The statistical converse needs only finite-dimensional spatial strategies and exact recovery. The construction gives vanishing diamond error against arbitrary commuting laboratories without a Connes embedding assumption. Consequently the statistical rate tends to zero for every diverging horizon. For efficient laboratories and tests, a signed classical header determines how to verify a replacement while leaving its quantum state unrestricted. We compare all answers jointly and retain the authentication key on acceptance. With equal lengths and one classical share the rate is 1/2-1/(2(λ+1)), asymptotically optimal for this allocation. A sharp broadcasting bound rules out even two faithful reads of the same input.",
+  "description": "Separated laboratories receive one encoding of a quantum message. On each live call the decoder consumes their submissions. A successful replacement allows another call, while rejection forces erasures for the rest of the record. One simulator must reproduce all decoded systems together with the untouched reference, with at most one delivery of the input and possibly entangled replacements in the other slots. For two shares we prove statistical capacity 1/(T+1) at every fixed horizon T, with a finite spatial converse and vanishing diamond error against arbitrary commuting laboratories. Every diverging horizon therefore forces the statistical rate to vanish. Under post-quantum decisional learning with errors, we construct computationally secure codes for two shares with a fresh public reference string and three shares without setup. Each family supports every polynomially bounded horizon against efficient spatial laboratories and joint tests under the corresponding uniform or quantum-advice assumption. The reduction has access to the payload length and horizon. Each family preserves arbitrary input extensions under honest decoding and achieves aggregate rate tending to one with unequal lengths. Only one share carries qubits. Equal lengths give limiting rates of one half and one third, respectively. The three-share rate also tends to one half when the two classical shares together have the length of the first. Two operator inequalities for consecutive marked prefixes reduce the comparison of a long list to extraction at one selected position. Filtering a common purification accounts for the correlation of the first seed with previously disclosed information. These statistical estimates have no dimension factor for the shared entanglement.",
   "keywords": [
     "non-malleable codes",
     "quantum messages",
@@ -26,7 +26,9 @@
     "commuting operators",
     "diamond norm",
     "quantum authentication",
-    "learning with errors"
+    "learning with errors",
+    "three-share codes without setup",
+    "quantum side information"
   ],
   "related_identifiers": [
     {

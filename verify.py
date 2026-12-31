@@ -3,6 +3,8 @@
 
 Part I covers channel identities, stopping, coherent histories and rate constraints.
 Part II covers sampling, headers, authentication and joint-record identities.
+Part III covers matched prefixes, initialization, label and parameter examples,
+and an independent small authentication and stopping calculation.
 
 The lattice sampler, shift checks and small signed-header routines adapt
 Qian Peng and Peiwei Wu, Continuous Split-State Non-Malleable Codes under
@@ -1384,14 +1386,476 @@ def computational_checks():
     check_headers()
     check_joint_delivery()
     two_round_record()
-    print("PASS (exact finite checks only)")
+
+
+# Part III. Three shares without setup.
+
+def transpose(a):
+    return [list(row) for row in zip(*a)]
+
+
+def identity(n):
+    return [[F(i == j) for j in range(n)] for i in range(n)]
+
+
+def scale(a, c):
+    return [[x*c for x in row] for row in a]
+
+
+def add(*terms):
+    return [[sum(col) for col in zip(*rows)] for rows in zip(*terms)]
+
+
+def sub(a, b):
+    return add(a, scale(b, -1))
+
+
+def mul(a, b):
+    check(len(a[0]) == len(b), "matrix product dimensions")
+    cols = transpose(b)
+    return [[sum(x*y for x, y in zip(row, col)) for col in cols] for row in a]
+
+
+def sandwich(a, r):
+    return mul(mul(a, r), transpose(a))
+
+
+def matrix_trace(a):
+    return sum(a[i][i] for i in range(len(a)))
+
+
+def inverse(a):
+    n = len(a)
+    aug = [list(map(F, row)) + e for row, e in zip(a, identity(n))]
+    for j in range(n):
+        k = next(i for i in range(j, n) if aug[i][j])
+        aug[j], aug[k] = aug[k], aug[j]
+        pivot = aug[j][j]
+        aug[j] = [x/pivot for x in aug[j]]
+        for i in range(n):
+            if i != j and aug[i][j]:
+                factor = aug[i][j]
+                aug[i] = [x-factor*y for x, y in zip(aug[i], aug[j])]
+    return [row[n:] for row in aug]
+
+
+def leq(a, b, label):
+    """PSD by exact Schur complements, allowing null pivots."""
+    r = sub(b, a)
+    check(r == transpose(r), label+" (symmetry)")
+    while r:
+        v = r[0][0]
+        check(v >= 0, label)
+        if v == 0:
+            check(not any(r[0]), label+" (null row)")
+            r = [row[1:] for row in r[1:]]
+        else:
+            r = [[x-row[0]*y/v for x, y in zip(row[1:], r[0][1:])]
+                 for row in r[1:]]
+
+
+def outer(u):
+    return [[x*y for y in u] for x in u]
+
+
+def householder(v):
+    return sub(identity(len(v)), scale(outer(v), F(2, sum(x*x for x in v))))
+
+
+def words(i):
+    return list(product(range(2), repeat=i))
+
+
+def check_prefixes():
+    # A nontracial reduced density on two qubits. Measuring a purification
+    # in four different rational frames steers it into a family of ensembles.
+    n, depth, ny = 4, 3, 4
+    eye = identity(n)
+    zero = scale(eye, 0)
+    factor = [[F(v) for v in row] for row in
+              [[3, 0, 0, 0], [1, 1, 0, 0], [0, 1, 2, 0], [2, 0, 1, 1]]]
+    normalizer = matrix_trace(sandwich(factor, eye))
+    rho = scale(sandwich(factor, eye), F(1, normalizer))
+    r_y = {}
+    for y in range(ny):
+        f = householder([1+y, 2, 3-y, 2*y-1])
+        states = transpose(mul(factor, f))
+        for r in words(depth):
+            r_y[y, r] = zero
+        # Repeated outcomes, absent outcomes and one globally null leaf.
+        assignments = [(0, 1, 2, 3), (0, 2, 4, 6), (1, 5, 4, 5), (6, 3, 2, 1)]
+        for v, idx in zip(states, assignments[y]):
+            r = words(depth)[idx]
+            block = scale(outer(v), F(1, normalizer))
+            r_y[y, r] = add(r_y[y, r], block)
+        for i in range(depth-1, -1, -1):
+            for r in words(i):
+                r_y[y, r] = add(r_y[y, r+(0,)], r_y[y, r+(1,)])
+        check(r_y[y, ()] == rho, "no signalling for each input")
+
+    rs = [r for i in range(depth+1) for r in words(i)]
+    avg = {r: scale(add(*(r_y[y, r] for y in range(ny))), F(1, ny)) for r in rs}
+    check(avg[(1, 1, 1)] == zero, "unattained full prefix")
+    check(any(mul(rho, v) != mul(v, rho) for v in avg.values()),
+            "noncommuting test data")
+
+    def trace_third(block):
+        return [[sum(block[2*i+k][2*j+k] for k in range(2))
+                 for j in range(2)] for i in range(2)]
+
+    # For a fixed input the guessing POVM is independent of y. Build it
+    # by grouping the columns of an orthogonal matrix.
+    for delta in [F(1, 4), F(1, 37), F(1, 4096)]:
+        g = {(): eye}
+        diff = {}
+        for r in rs:
+            if r:
+                # Equivalent to the square-root formula on the support.
+                g[r] = mul(avg[r], inverse(add(avg[r], scale(rho, delta))))
+                check(mul(g[r], add(avg[r], scale(rho, delta))) == avg[r],
+                      "right inverse order")
+                diff[r] = sub(g[r], g[r[:-1]])
+            clean, residual = g[r], sub(eye, g[r])
+            leq(sandwich(clean, rho), scale(avg[r], 1/(4*delta)), "filter on the common density")
+            leq(sandwich(clean, avg[r]), avg[r], "filter on the averaged block")
+            leq(sandwich(residual, avg[r]), scale(rho, delta/4), "residual on the averaged block")
+            if r:
+                leq(sandwich(diff[r], avg[r]), scale(rho, delta), "averaged difference")
+        check(any(a != transpose(a) for a in g.values()), "asymmetric operator")
+        for i in range(1, depth+1):
+            check(sum(matrix_trace(trace_third(avg[b])) for b in words(i-1)) == 1,
+                  "parent witness trace")
+            for b in words(i-1):
+                for y in range(ny):
+                    value = add(*(sandwich(diff[b+(l,)], r_y[y, b+(l,)])
+                                  for l in (0, 1)))
+                    leq(value, scale(avg[b], 1/delta), "conditional difference by parent")
+                    leq(trace_third(value), scale(trace_third(avg[b]), 1/delta),
+                        "parent witness after tracing the third memory")
+            mass = sum(matrix_trace(sandwich(diff[r], avg[r])) for r in words(i))
+            check(0 <= mass <= 4, "difference mass")
+            for trial in range(3):
+                basis = householder([trial+1, -1, i, 3])
+                effects = [outer(u) for u in basis]
+                check(add(*effects) == eye, "POVM completeness")
+                success = F(0)
+                for j, effect in enumerate(effects):
+                    r = words(i)[(j*3+trial) % (2**i)]
+                    success += matrix_trace(mul(effect, sandwich(diff[r], avg[r])))
+                check(0 <= success <= delta, "guessing bound")
+        for r in words(depth):
+            check(add(eye, *(diff[r[:i]] for i in range(1, depth+1))) == g[r],
+                    "amplitude telescope")
+            for y in range(ny):
+                leq(sandwich(g[r], r_y[y, r]), scale(avg[r], 1/(4*delta)),
+                    "terminal witness")
+
+        # One fixed measurement with a full-word guess. Sum its effects by
+        # prefix, then project each difference on nested matching events.
+        leaves = words(depth)
+        effects = {r: zero for r in leaves}
+        for trial in range(2):
+            for j, row in enumerate(householder([2+trial, -2, depth, 1])):
+                effects[leaves[2*j+trial]] = scale(outer(row), F(1, 2))
+        for i in reversed(range(depth)):
+            for r in words(i):
+                effects[r] = add(effects[r+(0,)], effects[r+(1,)])
+        check(effects[()] == eye, "complete nested measurement")
+
+        def overlap(effect, left, state, right):
+            return matrix_trace(mul(mul(effect, left), mul(state, transpose(right))))
+
+        sum_diagonal = F(0)
+        sum_gram = F(0)
+        for i in range(1, depth+1):
+            local = sum(overlap(effects[r], diff[r], avg[r], diff[r]) for r in words(i))
+            full = sum(overlap(effects[r], diff[r[:i]], avg[r], diff[r[:i]]) for r in leaves)
+            check(0 <= full <= local <= delta, "full projection inside prefix projection")
+            sum_diagonal += full
+            for j in range(1, depth+1):
+                sum_gram += sum(overlap(effects[r], diff[r[:i]], avg[r], diff[r[:j]])
+                                for r in leaves)
+        direct = sum(overlap(effects[r], sub(g[r], eye), avg[r], sub(g[r], eye))
+                     for r in leaves)
+        check(direct == sum_gram, "projected telescope with all cross terms")
+        check(0 <= direct <= depth*sum_diagonal <= depth*depth*delta,
+              "projected norm bound")
+
+    # Common-purification factorization with a rectangular, rank-deficient seed block.
+    omega = [[F(3, 5), F(0)], [F(0), F(4, 5)]]
+    k = [[F(1, 3), F(1, 4)], [F(2, 3), F(1, 2)], [F(0), F(0)]]
+    leq(mul(transpose(k), k), identity(2), "seed contraction")
+    target = scale(mul(omega, transpose(k)), F(1, 8))
+    leq(mul(target, transpose(target)), scale(mul(omega, transpose(omega)), F(1, 64)),
+        "seed domination")
+    check(scale(mul(inverse(omega), target), 8) == transpose(k), "seed factor")
+    print("PASS  noncommuting filters, nested projections, guessing, telescoping and seed factor")
+
+
+def check_labels():
+    # Toy graph of an injective map in its second argument, not an extractor.
+    def label(x, y):
+        u = (x*y+x+y) % 2
+        return u, y ^ ((x+u) % 4)
+
+    def recover(x, c):
+        return c[1] ^ ((x+c[0]) % 4)
+
+    for x, y, xp, yp in product(range(4), repeat=4):
+        z = label(x, y)
+        check(recover(x, z) == y, "inverse")
+        for cp in product(range(2), range(4)):
+            c = None if cp == z else cp
+            r = None if yp == y else yp
+            if r is None:
+                match = (xp == x and c is None)
+            else:
+                match = (c == label(xp, r))
+            genuine = cp == label(xp, yp)
+            check(not match or genuine, "matched implies genuine")
+            if match:
+                check((None if c is None else recover(xp, c)) == r,
+                        "reconstruction of marked word")
+            if genuine and not match:
+                check((cp == z and (xp, yp) != (x, y)) or (yp == y and xp != x),
+                        "two discarded cases")
+    for width in range(1, 6):
+        for difference in range(1, 2**width):
+            count = sum(bin(mask & difference).count("1") % 2 == 0
+                        for mask in range(2**width))
+            check(2*count == 2**width, "fingerprint")
+            check(count**3 * 8 == 2**(3*width), "three independent rows")
+
+    for a in range(1, 6):
+        for d in range(1, 8):
+            for e in range(1, 2**a):
+                coeffs = [polynomial_product(y, e) for y in range(2**d)]
+                check(len(set(coeffs)) == 2**d and max(coeffs) < 2**(a+d-1),
+                        "character rank")
+    # Test the bit order against a direct window implementation.
+    for y, w, e in product(range(16), range(64), range(8)):
+        seed = sum(parity(y & (w >> j)) << j for j in range(3))
+        check(parity(seed & e) == parity(polynomial_product(y, e) & w),
+                "bit window identity")
+    # Keeping the source-side copy X would invalidate the extraction claim.
+    # Compute the full l1 gap of (Z,X,Y) from (uniform_3,X,Y).
+    gap = sum(abs(F(int(z == label(x, y)), 16) - F(1, 128))
+              for x, y in product(range(4), repeat=2)
+              for z in product(range(2), range(4)))
+    check(gap == 2*(1-F(1, 8)), "retaining both arguments")
+    print("PASS  marked matches, injective recovery, fingerprints and character ranks")
+
+
+def check_parameters():
+    for lam in (16, 17, 23, 31, 32, 33, 64, 127, 256, 1025, 2**20):
+        r = (lam-1).bit_length()
+        p0 = 2**r
+        h = 8*lam*r
+        a = (4*lam+3)*h
+        nu = p0**6
+        L = nu+1
+        p, t, s, n, m = (p0**j for j in (16, 52, 110, 178, 188))
+        d = n-a+1
+        q = 1 << (4*L*p).bit_length()
+        budget = 16*p
+        H = (L+3)*s
+        B = 2*budget+2*p+2*nu+10+20*(q*q+2)*(L+1)*H
+        check(q > 4*L*p and q <= 16*p0**22, "advice alphabet")
+        check(8*(1+(m-1).bit_length())*4*t*t <= s and (2*t)**4 >= m, "grid")
+        check(7**8*2 < 8**8, "number of grids")
+        check(3*(1+3*m.bit_length()) < t, "seeded error")
+        check(B <= 2**18*p0**166 and n-B >= 2*s+t and m-B-n >= n+t, "entropy")
+        check(H-2*s >= s+t and m-1 >= H+t and 24*(budget+p+nu) < t, "transfer")
+        check(160*(q*q+5) < t and 4*(nu+m.bit_length()+10) < p, "aggregate error")
+        check(a <= p0**5 and 2*d >= n and d+a-1 == n and m >= n+s, "word sizes")
+        k = lam*(2*m+n+2*lam)
+        check(F(k, k+2*m+n+2*lam) == F(lam, lam+1), "storage rate")
+        first = k+n+2*lam
+        check(first % 2 == 0 and first//2 >= m, "classical padding fits")
+        for copies in (2, 3):
+            rate = F(k, copies*first)
+            check(F(lam, copies*(lam+1)) < rate < F(1, copies),
+                  "half-rate and equal-length allocations")
+        check(F(m, k) <= F(1, 2*lam), "relative length of each classical word")
+        ell = 2*lam*k+lam*lam+2*(k+2*lam)
+        steps = (ell+h-1)//h
+        padded = 2**(steps-1).bit_length()
+        check(steps <= padded < 2*steps, "uniform selection")
+        check(4*lam*lam*8*r+3*h == a and 4*h == 4*lam*8*r, "LWE bit counts")
+        check(4*lam*(2*r+2)-2*h <= -8*(r-1)*lam, "sampler precision")
+        # Compare exponents without constructing the actual exponential errors.
+        for power in (1, 7, 100, 1000):
+            horizon = lam**power
+            check(2*(a+2*horizon.bit_length()+10+lam) < nu, "horizon exponent")
+        if lam == 16:
+            check(lam**7 > L, "horizon exceeds L")
+    # Exact integer sizes for representative remaining grid populations.
+    for count in range(1, 4097):
+        check(8*((count+7)//8-1) < count, "numerical overlap budget")
+    print("PASS  11 parameter sets, entropy and error margins, rates and bit counts")
+
+
+def check_sampler():
+    # Tiny Taylor weights and product law for checking the bounded rank algorithm.
+    b, precision, width, depth = 4, 9, 11, 3
+    weights = []
+    for z in range(-b, b+1):
+        x = F(-z*z, 2*b)
+        taylor = sum(x**j / factorial(j) for j in range(4*b+1))
+        weights.append(int(2**precision * taylor))
+    check(weights == weights[::-1] and min(weights) > 0, "sampler weights")
+    W = sum(weights)
+    bins, size = Counter(), 2**width
+    outcomes = []
+    for coin in range(size):
+        rank = coin*W**depth//size
+        outcome = []
+        for j in range(depth, 0, -1):
+            for index, weight in enumerate(weights):
+                span = weight*W**(j-1)
+                if rank < span:
+                    outcome.append(index)
+                    rank //= weight
+                    break
+                rank -= span
+        check(rank == 0 and len(outcome) == depth, "rank range")
+        outcomes.append(tuple(outcome))
+        check(outcomes[-1] == sample(weights, depth, width, coin),
+              "two implementations of rank selection")
+        bins[outcomes[-1]] += 1
+    cumulative = 0
+    ceil_grid = lambda k: (k*size+W**depth-1)//W**depth
+    for outcome in product(range(len(weights)), repeat=depth):
+        count = 1
+        for i in outcome:
+            count *= weights[i]
+        lo, hi = ceil_grid(cumulative), ceil_grid(cumulative+count)
+        exact = hi-lo
+        # Independent lexicographic endpoints test each coin, even if a
+        # permutation of the sampler outputs would preserve the histogram.
+        check(all(outcomes[u] == outcome for u in range(lo, hi)), "coin membership")
+        check(bins[outcome] == exact, "half-open product intervals")
+        check(abs(F(exact, size)-F(count, W**depth)) <= F(1, size), "grid error")
+        cumulative += count
+    check(cumulative == W**depth, "total weight")
+    print("PASS  2,048 toy coins, individual membership and all 729 interval counts")
+
+
+def check_authentication():
+    # One data qubit and one tag in each basis. Basis order x,z,s.
+    # Use the real X^u Z^f representatives. Global Pauli phases are immaterial.
+    def mapped(x, z, s, a, b, c):
+        return 4*(x ^ (b*s))+2*(z ^ (a*x) ^ (c*s))+s
+
+    def compression(a, b, c, shift, phase):
+        # Two factors 1/sqrt(2) from the plus ancilla.
+        code = [[mapped(x, 0, s, a, b, c) for s in range(2)] for x in range(2)]
+        return [[F(sum((-1)**parity(w & phase) for w in code[x]
+                       if (w ^ shift) in code[y]), 2)
+                 for x in range(2)] for y in range(2)]
+
+    matrices = words(3)
+    labels = list(product(range(8), repeat=2))
+    eye, zero = identity(2), scale(identity(2), 0)
+    accept = Counter()
+    compressed = {}
+    for a, b, c in matrices:
+        check(len({mapped(x, z, s, a, b, c) for x, z, s in words(3)}) == 8,
+                "tag permutation")
+        for shift, phase in labels:
+            u, v, w = shift >> 2, (shift >> 1) & 1, shift & 1
+            f, g, h = phase >> 2, (phase >> 1) & 1, phase & 1
+            passes = (v ^ (a*(u ^ (b*w))) ^ (c*w)) == 0 and (h ^ (b*f) ^ (c*g)) == 0
+            op = compression(a, b, c, shift, phase)
+            compressed[(a, b, c), (shift, phase)] = op
+            check(mul(transpose(op), op) == (eye if passes else zero),
+                    "syndrome versus direct isometry")
+            accept[shift, phase] += int(passes)
+    check(accept[0, 0] == 8 and max(accept[l] for l in labels[1:]) == 4,
+            "purity test probability")
+
+    def sign(label, pad):
+        u, v = label
+        alpha, gamma = pad
+        return (-1)**parity((alpha & v) ^ (gamma & u))
+
+    chars = [[sign(label, pad) for pad in labels] for label in labels]
+    check(mul(chars, transpose(chars)) == scale(identity(64), 64),
+            "all pad characters orthogonal")
+
+    # A toy Stinespring contraction with two environment components. Its
+    # operator norm is at most one by the triangle inequality on these terms.
+    data = [((0, 0), 0, F(1, 3)), ((4, 0), 0, F(1, 5)),
+            ((0, 4), 1, F(1, 4)), ((1, 6), 1, F(1, 6))]
+    check(sum(abs(c) for _, _, c in data) <= 1, "toy contraction")
+    # Use rows indexed by (environment, output message).
+    wi = scale(eye, F(1, 3)) + zero  # vertical concatenation of row blocks
+    energy = zero
+    traced = [[F(0) for _ in range(4)] for _ in range(4)]
+    largest = F(0)
+    for mat in matrices:
+        for pad in labels:
+            branch = [zero, zero]
+            for label, env, coeff in data:
+                branch[env] = add(branch[env], scale(compressed[mat, label],
+                                                    coeff*sign(label, pad)))
+            amp = branch[0] + branch[1]
+            residual = sub(amp, wi)
+            gram = mul(transpose(residual), residual)
+            energy = add(energy, gram)
+            largest = max(largest, matrix_trace(gram))
+            # Tracing out the logical qubit on each input matrix unit.
+            for a, b in product(range(2), repeat=2):
+                block = mul(transpose(branch[b]), branch[a])
+                for x, y in product(range(2), repeat=2):
+                    traced[2*a+b][2*x+y] += block[y][x]
+    count = len(matrices)*len(labels)
+    energy = scale(energy, F(1, count))
+    expected = sum(F(accept[l], 8)*c*c for l, _, c in data if l != (0, 0))
+    check(energy == scale(eye, expected), "key-retaining second moment")
+    check(0 < matrix_trace(energy) < largest and expected <= F(1, 2), "per-key variation")
+    for a, b, x, y in product(range(2), repeat=4):
+        prediction = sum(F(accept[l], 8)*c*c for l, e, c in data if a == b == e)
+        check(traced[2*a+b][2*x+y]/count == (prediction if x == y else 0),
+                "traced acceptance on input matrix units")
+    print("PASS  512 matrix/Pauli tests, pad orthogonality and joint acceptance identities")
+
+
+def check_stopping():
+    # Entangled two-qubit branch with one of the qubits traced out at a stop.
+    bell = scale(outer([1, 0, 0, 1]), F(1, 2))
+    xi2 = scale(bell, F(1, 3))
+    xi1 = add(scale(identity(2), F(1, 6)), scale(outer([0, 1]), F(1, 4)))
+    xi0 = F(1)
+    reduced = [[sum(xi2[2*i+k][2*j+k] for k in (0, 1)) for j in (0, 1)]
+               for i in (0, 1)]
+    d0, d1, d2 = F(1, 7), scale(outer([1, -1]), F(1, 2)), bell
+    d1i = [[d1[i//2][j//2] * (i % 2 == j % 2) for j in range(4)] for i in range(4)]
+    direct = (d0*(xi0-matrix_trace(xi1)) + matrix_trace(mul(d1, sub(xi1, reduced)))
+              + matrix_trace(mul(d2, xi2)))
+    telescope = (d0*xi0 + matrix_trace(mul(sub(d1, scale(identity(2), d0)), xi1))
+                 + matrix_trace(mul(sub(d2, d1i), xi2)))
+    check(direct == telescope, "stopped instrument")
+    print("PASS  stopped-record identity with a Bell branch")
+
+
+def three_share_checks():
+    check_prefixes()
+    check_labels()
+    check_parameters()
+    check_sampler()
+    check_authentication()
+    check_stopping()
 
 
 def main():
     print("Part I. Statistical coding")
     statistical_checks()
-    print("Part II. Computational coding")
+    print("Part II. Two shares with a public reference string")
     computational_checks()
+    print("Part III. Three shares without setup")
+    three_share_checks()
+    print("PASS (exact finite checks only)")
 
 
 if __name__ == "__main__":
