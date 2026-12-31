@@ -1,0 +1,24 @@
+cff-version: "1.2.0"
+message: "Please cite the preprint and the accompanying verification program when using this work."
+type: software
+title: "Continuous Split-State Non-Malleable Codes for Quantum Messages: Statistical capacity and a computational phase transition"
+authors:
+  - given-names: Qian
+    family-names: Peng
+    email: qianpeng@student.unimelb.edu.au
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+  - given-names: Peiwei
+    family-names: Wu
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+version: "1.0.0"
+date-released: "2026-12-31"
+repository-code: "https://github.com/zxcipo753/continuous-quantum-split-state-nmc-phase-transition"
+license: MIT
+keywords:
+  - non-malleable codes
+  - quantum messages
+  - continuous split-state tampering
+  - commuting operators
+  - diamond norm
+  - quantum authentication
+  - learning with errors
