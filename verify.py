@@ -5,6 +5,8 @@ Part I covers channel identities, stopping, coherent histories and rate constrai
 Part II covers sampling, headers, authentication and joint-record identities.
 Part III covers matched prefixes, initialization, label and parameter examples,
 and an independent small authentication and stopping calculation.
+Part IV checks paired columns, coherent openings, the ordered resolvent
+identity, small polynomial evaluations, rectangles and rate arithmetic.
 
 The lattice sampler, shift checks and small signed-header routines adapt
 Qian Peng and Peiwei Wu, Continuous Split-State Non-Malleable Codes under
@@ -22,6 +24,10 @@ from itertools import accumulate, permutations, product
 from math import factorial
 from random import Random
 from typing import NamedTuple
+
+
+if not __debug__:
+    raise RuntimeError("Run without -O so that all exact assertions are active.")
 
 
 def check(condition, reason):
@@ -1848,13 +1854,544 @@ def three_share_checks():
     check_stopping()
 
 
+# Part IV. Coherent openings and the simultaneous list comparison.
+
+ZERO = F(0)
+ONE = F(1)
+
+
+def matrix(h, w, entry):
+    return [[F(entry(i, j)) for j in range(w)] for i in range(h)]
+
+
+def diagonal(xs):
+    return matrix(len(xs), len(xs), lambda i, j: xs[i] if i == j else 0)
+
+
+def plus(a, b, coeff=ONE):
+    assert len(a) == len(b) and len(a[0]) == len(b[0])
+    return [[x + coeff * y for x, y in zip(ra, rb)] for ra, rb in zip(a, b)]
+
+
+def difference(a, b):
+    return plus(a, b, -ONE)
+
+
+def sparse_product(a, b):
+    assert len(a[0]) == len(b)
+    out = [[ZERO] * len(b[0]) for _ in a]
+    rows = [[(j, t) for j, t in enumerate(r) if t] for r in b]
+    for i, r in enumerate(a):
+        for k, u in enumerate(r):
+            if u:
+                for j, t in rows[k]:
+                    out[i][j] += u * t
+    return out
+
+
+def chain(first, *others):
+    for item in others:
+        first = sparse_product(first, item)
+    return first
+
+
+def kron(a, b):
+    return matrix(len(a)*len(b), len(a[0])*len(b[0]),
+                  lambda i, j: a[i//len(b)][j//len(b[0])] *
+                  b[i % len(b)][j % len(b[0])])
+
+
+def square(a):
+    return sparse_product(a, transpose(a))
+
+
+def frob2(a):
+    return sum(t*t for r in a for t in r)
+
+
+def checked_inverse(a):
+    result = inverse(a)
+    assert sparse_product(a, result) == identity(len(a))
+    return result
+
+
+def require_psd(a):
+    assert a == transpose(a)
+    r = [row[:] for row in a]
+    for k in range(len(r)):
+        pivot = r[k][k]
+        assert pivot >= 0
+        if not pivot:
+            assert not any(r[k][k:])
+            continue
+        for i in range(k+1, len(r)):
+            if r[i][k]:
+                c = r[i][k]/pivot
+                for j in range(k+1, len(r)):
+                    r[i][j] -= c * r[k][j]
+
+
+def paired_columns():
+    # Count the joint law of one selected column and its public matrix.
+    for q, m in ((4, 4), (8, 3)):
+        cols = list(product((0, 1), repeat=m))
+        target = q//2
+        mu = F(len(cols)-1, q)
+        sums = [[ZERO]*len(cols) for _ in range(3)]
+        for p in product(range(q), repeat=m):
+            vals = [sum(u*v for u, v in zip(p, l)) % q for l in cols]
+            for i, z in enumerate(vals):
+                count = vals.count((z+target) % q)
+                sums[0][i] += count
+                sums[1][i] += (count-mu)**2
+                sums[2][i] += abs(count/mu-1)
+                for j, t in enumerate(vals):
+                    if (t-z) % q == target:
+                        assert i != j and (z+target) % q == t
+                        assert (t+target) % q == z
+        for i in range(len(cols)):
+            assert sums[0][i]/q**m == mu
+            assert sums[1][i]/q**m == mu*(ONE-ONE/q)
+            assert (sums[2][i]/q**m)**2 * mu <= 1
+    # Scalar rounding with a short error for every possible opening.
+    for m, q in [(4, 64)]:
+        for errors in product(range(-2, 3), repeat=m):
+            for l in product((0, 1), repeat=m):
+                for bit in (0, 1):
+                    z = (sum(x*y for x, y in zip(errors, l))+bit*q//2) % q
+                    assert int(q//4 <= z < 3*q//4) == bit
+    print("Paired openings and binding-row rounding passed")
+
+
+def field_mul(a, b, bits):
+    poly = {2: 0b111, 3: 0b1011, 4: 0b10011}[bits]
+    ans = 0
+    while b:
+        if b & 1:
+            ans ^= a
+        a <<= 1
+        if a >> bits:
+            a ^= poly
+        b >>= 1
+    return ans
+
+
+def character_checks():
+    for bits in (2, 3, 4):
+        n = 1 << bits
+        for x in range(1, n):
+            assert sorted(field_mul(x, y, bits) for y in range(n)) == list(range(n))
+        for a in range(1, bits):
+            r = 1 << a
+            labels = [[field_mul(x, y, bits) % r for y in range(n)]
+                      for x in range(n)]
+            for row in labels[1:]:
+                assert all(row.count(v) == n//r for v in range(r))
+            for d in range(1, r):
+                chars = [[(-1)**bin(d & z).count("1") for z in row]
+                         for row in labels]
+                assert sparse_product(transpose(chars), chars) == scale(identity(n), n)
+            for v in range(r):
+                for row in labels:
+                    for z in row:
+                        assert sum((-1)**bin(d & (v ^ z)).count("1")
+                                   for d in range(1, r)) == r*int(z == v)-1
+    print("Field fibers and character dephasing passed over GF(4), GF(8), GF(16)")
+
+
+def pauli(d, u, z):
+    return matrix(d, d, lambda i, j: (-1)**bin(j & z).count("1")
+                  if i == (j ^ u) else 0)
+
+
+def partial_trace_last(t, d):
+    n = len(t)//d
+    return matrix(n, n, lambda i, j: sum(t[i*d+k][j*d+k] for k in range(d)))
+
+
+def commitment(d, keys):
+    # Keys have square cardinality so all amplitudes are rational.
+    div = {4: 2, 16: 4}[len(keys)]
+    return scale([row for u, z in keys for row in pauli(d, u, z)], F(1, div))
+
+
+def check_twirl():
+    for d in (2, 4):
+        keys = list(product(range(d), repeat=2))
+        j = commitment(d, keys)
+        assert sparse_product(transpose(j), j) == identity(d)
+        # Include a spectator. Compute on every system matrix unit.
+        for i, k in product(range(d), repeat=2):
+            a = matrix(d, d, lambda s, t: s == i and t == k)
+            b = matrix(2, 2, lambda s, t: 1+3*s-2*t)
+            op = kron(a, b)
+            jj = kron(j, identity(2))
+            compression = chain(transpose(jj), kron(identity(len(keys)), op), jj)
+            assert compression == kron(scale(identity(d), F(i == k, d)), b)
+        if d == 2:
+            assert sparse_product(transpose(kron(j, j)), kron(j, j)) == identity(4)
+    print("One- and two-qubit coherent openings, tensor isometry and Pauli twirl passed")
+
+
+def rotation(x, y, z):
+    return [[F(x, z), F(-y, z)], [F(y, z), F(x, z)]]
+
+
+def branches(p):
+    # Each 4 by 2 contraction outputs qubit D and qubit F, in this order.
+    rotations = [rotation(*t) for t in
+                 ((3, 4, 5), (5, 12, 13), (0, 1, 1), (-4, 3, 5))]
+    operators = []
+    for y in range(4):
+        coeff = [F(3, 5), F(4, 5)]
+        copy = matrix(4, 2, lambda i, j: (i == 3*j)*coeff[(p+j+y) % 2])
+        operators.append(chain(kron(rotations[(y+p) % 4], rotations[(y+2*p) % 4]),
+                               copy, rotations[y]))
+    return operators
+
+
+def test_resolvent():
+    # Use unweighted coordinates throughout. If D_w^2=M then
+    # D_w^{-1} h(D_w B D_w) D_w = I - delta (B M + delta I)^{-1}.
+    lab = [branches(0), branches(1)]
+    for y in range(4):
+        assert plus(*(chain(transpose(lst[y]), lst[y]) for lst in lab)) == identity(2)
+    rho = scale(identity(2), F(1, 2))
+    j = commitment(2, list(product(range(2), repeat=2)))
+    j_alt = commitment(2, [(0, 0), (0, 0), (0, 1), (1, 0)])
+    sum_trace = ZERO
+    noncommuting = 0
+    tests = 0
+    for ops in lab:
+        # Natural order y,D,F for L. Reorder to y,F,D to trace out D.
+        big_l = scale([row for op in ops for row in op], F(1, 2))
+        reorder = [4*y+2*d+f for y, f, d in product(range(4), range(2), range(2))]
+        lt = [big_l[i] for i in reorder]
+        b0 = scale(partial_trace_last(square(lt), 2), F(1, 2))
+        omega = partial_trace_last(chain(lt, rho, transpose(lt)), 2)
+        sum_trace += matrix_trace(omega)
+        require_psd(b0)
+        require_psd(difference(identity(8), b0))
+        for y in range(4):
+            block = [[b0[2*y+i][2*y+k] for k in range(2)] for i in range(2)]
+            require_psd(difference(scale(identity(2), F(1, 4)), block))
+
+        def open_rows(com):
+            out = []
+            for op in ops:
+                # y,Z,F to y,F,Z
+                rows = chain(kron(transpose(com), identity(2)), kron(identity(4), op))
+                out.extend(rows[i] for i in (0, 2, 1, 3))
+            return scale(out, F(1, 2))
+
+        ww = open_rows(j)
+        assert square(ww) == kron(b0, identity(2))
+        alt = open_rows(j_alt)
+        alt_gram = square(alt)
+        alt_terms = []
+        for u, z in [(0, 0), (0, 0), (0, 1), (1, 0)]:
+            t = kron(identity(8), pauli(2, u, z))
+            alt_terms.append(chain(transpose(t), square(lt), t))
+        mean = scale(plus(plus(*alt_terms[:2]), plus(*alt_terms[2:])), F(1, 4))
+        assert mean == alt_gram
+        assert frob2(difference(mean, square(ww))) > 0
+        # Test the independent-pair expansion of the squared error.
+        vec = matrix(16, 1, lambda i, k: F(1-2*(i % 2), 4))
+        errors = [sparse_product(difference(u, square(ww)), vec) for u in alt_terms]
+        cross = sum(sparse_product(transpose(u), v)[0][0] for u, v in product(errors, repeat=2))/16
+        assert cross == frob2(sparse_product(difference(mean, square(ww)), vec))
+
+        # Entangled initial state on C,B. The support of C depends on x.
+        for x, v in product((1, 2, 3), (0, 1)):
+            psi = matrix(8, 1, lambda i, k: F((-1)**((i//2) & x), 2)
+                         if (i//2 + x) % 2 == (i % 2) else 0)
+            assert frob2(psi) == 1
+            assert partial_trace_last(square([[psi[2*c+b][0]]
+                       for b in range(2) for c in range(4)]), 4) == rho
+            for opening in (ww, alt):
+                phi = sparse_product(opening, psi)
+                require_psd(difference(omega, partial_trace_last(square(phi), 2)))
+            f = [2*int(field_mul(x, y, 2) % 2 == v)-1 for y in range(4)]
+            weights = [1+F(z, 2) for z in f]
+            assert sum(weights) == 4
+            mat = diagonal([z for z in weights for _ in range(2)])
+            fx = diagonal([z for z in f for _ in range(2)])
+            mf = diagonal([z/w for z, w in zip(f, weights) for _ in range(2)])
+            assert sparse_product(mat, mf) == fx
+            test = pauli(2, 1, 0)
+            phi = sparse_product(ww, psi)
+            signed = chain(transpose(phi), kron(fx, test), phi)[0][0]
+            direct = sum(f[y]*chain(transpose(phi[4*y:4*y+4]), kron(identity(2), test),
+                                     phi[4*y:4*y+4])[0][0] for y in range(4))
+            assert signed == direct
+            for delta in (F(1, 2), F(1, 9)):
+                eye = identity(8)
+                k0 = checked_inverse(plus(b0, eye, delta))
+                hx = checked_inverse(plus(sparse_product(b0, mat), eye, delta))
+                ax = plus(eye, hx, -delta)
+                h0 = plus(eye, k0, -delta)
+                assert difference(ax, h0) == scale(chain(hx, b0, fx, k0), delta/2)
+                assert sparse_product(mat, ax) == sparse_product(transpose(ax), mat)
+                if sparse_product(mat, b0) != sparse_product(b0, mat):
+                    noncommuting += 1
+                    assert ax != transpose(ax)
+                # Check the input-side regularization and its spectral bound.
+                s = chain(transpose(ww), kron(mat, identity(2)), ww)
+                reg = checked_inverse(plus(s, eye, delta))
+                left = sparse_product(ww, plus(eye, reg, -delta))
+                assert left == sparse_product(kron(ax, identity(2)), ww)
+                residue = difference(ww, left)
+                gap = difference(scale(eye, delta/4),
+                                 chain(transpose(residue), kron(mat, identity(2)), residue))
+                require_psd(gap)
+                tests += 1
+    assert sum_trace == 1 and noncommuting == tests == 24
+    print("Gram blocks, coherent domination and 24 ordered resolvent tests passed")
+
+
+def stopped_and_trial():
+    # Signed tests on a reference and two successful slots can detect a Bell state.
+    bell = scale(matrix(4, 4, lambda i, j: i in (0, 3) and j in (0, 3)), F(1, 2))
+    mixed = scale(identity(2), F(1, 2))
+    assert partial_trace_last(bell, 2) == mixed and square(bell) == bell
+    d0 = [[F(1, 4)]]
+    d1 = diagonal([ONE, ZERO])
+    for q1, q2 in product((ZERO, F(1, 3), ONE), repeat=2):
+        xi1 = scale(mixed, q1)
+        xi2 = scale(bell, q1*q2)
+        direct = (1-q1)*d0[0][0]+matrix_trace(sparse_product(d1, difference(xi1, partial_trace_last(xi2, 2))))
+        direct += matrix_trace(sparse_product(bell, xi2))
+        tel = d0[0][0]+matrix_trace(sparse_product(difference(d1, scale(identity(2), d0[0][0])), xi1))
+        tel += matrix_trace(sparse_product(difference(bell, kron(d1, identity(2))), xi2))
+        assert direct == tel
+    # A list of trials with literal collisions, two stars and a rejection.
+    # The toy key map here has no extractor-security claim.
+    total = ZERO
+
+    def effect(v, mark, y):
+        prefix = []
+        for value in mark:
+            z = v if value is None else value
+            if (z+len(prefix)+y) % 5 == 4:
+                break
+            prefix.append(z)
+        return F((sum((i+1)*z for i, z in enumerate(prefix)) + len(prefix)+v) % 11, 11)
+
+    for x, y in product(range(4), repeat=2):
+        seed = field_mul(x, y, 2)
+        mark = [None, field_mul(x ^ 1, y, 2), None, field_mul(x, y ^ 2, 2)]
+        vals = [effect(v, mark, y) for v in range(4)]
+        signed = sum((int(seed == v)-F(1, 4))*vals[v] for v in range(4))
+        assert signed == vals[seed]-sum(vals)/4
+        total += signed
+    assert total != 0
+    print("Absorbing-prefix and starred-trial identities passed")
+
+
+def rectangle_checks():
+    # Two rows, two columns. Tabulate exactly when the equality table
+    # can select the complement of a single rectangle.
+    shapes = [0, 0, 0]
+    trials = 0
+    pairs = list(product(range(2), repeat=2))
+    for values in product(range(3), repeat=4):
+        g = dict(zip(pairs, values))
+        eq = [z for z in range(2) if g[0, z] == g[1, z]]
+        shapes[len(eq)] += 1
+        if len(eq) == 2:
+            assert all(g[0, y] == g[x, y] for x, y in pairs)
+        elif not eq:
+            for t in range(3):
+                for x, y in pairs:
+                    other = next((r for r in range(2) if g[r, y] == t), 2)
+                    matches = sum(color[x] == color[other]
+                                  for color in product(range(2), repeat=3))
+                    assert matches == 4*(1+int(g[x, y] == t))
+        else:
+            columns = (eq[0], 1-eq[0])
+            rectangles = list(product(range(4), repeat=2))
+            for rects in product(rectangles, repeat=2):
+                for x, y in pairs:
+                    full = 1
+                    for a, b in rects:
+                        row = (a >> x) & 1
+                        col = columns[(b >> y) & 1]
+                        full *= int(g[row, col] == g[0, col])
+                    assert full == int(not any(((a >> x) & 1) and
+                                               ((b >> y) & 1) for a, b in rects))
+                    trials += 1
+    assert shapes == [36, 36, 9] and trials == 36864
+    print("81 local tables and 36,864 two-rectangle identities passed")
+
+
+def check_unchanged_pairs():
+    """Check the correction in the rectangle estimate on a four-by-four table."""
+    # The toy public value is the output itself. Rows 0 and 1 agree in
+    # column 0 and disagree in column 1. The tag supplied from row 0 is 0.
+    masks = (0, 1, 5, 6, 15)
+    trials = 0
+    signs = set()
+    for a, b, c, d in product(masks, repeat=4):
+        for v in range(4):
+            ordinary = marked = exceptions = 0
+            for x, y in product(range(4), repeat=2):
+                label = x*y % 4
+                selected = (((a >> x) & 1, (b >> y) & 1),
+                            ((c >> x) & 1, (d >> y) & 1))
+                raw = all(i*j == 0 for i, j in selected)
+                star = all((v if (i, j) == (x, y) else i*j) == 0
+                           for i, j in selected)
+                if label == v or (x, y) not in selected:
+                    assert raw == star
+                exceptions += (x, y) in selected
+                # Multiply both signed expectations by 4*16.
+                weight = 4*int(label == v) - 1
+                ordinary += weight*raw
+                marked += weight*star
+            assert abs(ordinary-marked) <= exceptions <= 4
+            signs.add((ordinary > marked) - (ordinary < marked))
+            trials += 1
+    assert signs == {-1, 0, 1} and trials == 2500
+    print("PASS  2,500 signed comparisons with unchanged pairs")
+
+
+def scales():
+    for lam in (16, 17, 31, 32, 33, 64, 127, 128, 257, 512, 1024):
+        r = (lam-1).bit_length()
+        h = 8*r*lam
+        c = h+8*r
+        m = c+4*lam
+        a = (4*lam+3)*h
+        n = 1 << (12*a-1).bit_length()
+        H = 4*h*h+2*h*n*c+n+h*n*m
+        b = lam**2*(H+a+2*lam)
+        k = 2*b-a-2*lam
+        crs = 2*h*h + 4*n*h*m*c
+        if lam == 16:
+            assert (H, b+H, k, crs) == (455268106240, 117003912093696,
+                                         233097287940576, 355142256295936)
+        # Charge the setup once as well. The envelope is uniform at
+        # powers of two and immediately after a change of bit width.
+        assert m < 2*c and crs <= 2*c*H
+        overhead = F(crs, k)
+        assert overhead <= F(2*c, 2*lam**2-1) <= F(9*r, lam)
+        charged = F(k, 2*(b+H)+crs)
+        assert 1/charged == 1 + F(2*H+a+2*lam, k) + overhead
+        assert charged >= 1/(1 + F(2, 2*lam**2-1) + F(9*r, lam))
+        print("lambda=%d  CRS/k=%s  rate with setup=%s" % (lam, overhead, charged))
+        assert 12*a <= n < 24*a and m <= 2*h
+        assert m*(1 << (2*r)) < 1 << (8*r-2)
+        assert b-a+b == k+2*lam and b >= a
+        rate = F(k, 2*(b+H))
+        assert F(1, 2) < 1-F(1, lam**2) <= rate < 1
+        assert rate == 1 - F(2*H+a+2*lam, 2*(b+H))
+        assert charged < rate
+        # Size exponents, without materializing any full-size quantum channel.
+        assert n//2-3*a >= 3*a
+        for bound in (1, 2, lam**3, lam**350):
+            scale_param = 1 << r
+            while scale_param**313 < bound:
+                scale_param *= 2
+            t = scale_param**313
+            long_word = scale_param**2110
+            s = scale_param**735
+            row = 128*t*s
+            moment = scale_param**1055
+            assert t >= bound and 2*moment*row <= long_word
+            assert scale_param >= lam
+            assert scale_param//2 < lam or (scale_param//2)**313 < bound
+            assert 4*(t+1)*scale_param**418 < s
+            assert 128*scale_param**724 < s
+            assert 2*(64*t)*s == row
+            assert t*scale_param**418*row == 128*scale_param**724*moment
+            d_u = m*h+h+m*(2*r+2)+2*lam+a*m
+            assert 2*(a+d_u) < scale_param**418
+            header = c*(m+a)
+            size = 2*long_word+header+2*lam
+            assert F(lam*size, (lam+1)*size) == F(lam, lam+1)
+            payload = lam*(2*long_word+2*lam)
+            assert F(payload, payload+2*long_word+2*lam) == F(lam, lam+1)
+            assert F(1, 3) < F(payload, 2*(long_word+payload+2*lam)) < F(1, 2)
+    print("Rate and width checks passed at 11 scales and 44 horizon choices")
+
+
+def check_schedule():
+    """Use log n as the integer input. No string of length n is built."""
+    for power in range(1, 12):
+        threshold = 1 << (128*power)
+        for log_n, expected in ((threshold-1, power-1), (threshold, power),
+                                (threshold+1, power)):
+            g = 1 << ((log_n.bit_length()-1)//128)
+            assert g == 1 << expected
+            assert g**128 <= log_n < (2*g)**128
+    # Large feasible exponents for n=2^(g^128). Count only in logarithms.
+    for power in (512, 1024, 2048):
+        g = 1 << power
+        log_n = g**128
+        log_p = (log_n+999)//1000
+        for horizon in (1, 2, 3, 32):
+            inv_cutoff = (g << 30)*1000*(g*g*horizon+1)*(horizon+1)
+            d_exp = (8192*inv_cutoff-1).bit_length()
+            gamma_exp = (131072*inv_cutoff-1).bit_length()
+            assert (1 << d_exp) > 4000*inv_cutoff
+            assert (1 << gamma_exp) > 64000*inv_cutoff
+            kappa_exp = 200+20*(d_exp+gamma_exp)
+            depth = 1 << (1+kappa_exp)
+            loss = 4*(depth+1)*kappa_exp
+            assert depth < log_n-12*log_p
+            assert depth*(128*power) < log_p and loss < log_p
+            assert horizon**5 < g*g
+    print("PASS  dyadic schedule boundaries and logarithmic depth budgets")
+
+
+def check_moments():
+    """Four-wise evaluation over GF(4) and centered noncommuting words."""
+    field = range(4)
+    rows = []
+    for coeffs in product(field, repeat=4):
+        values = []
+        for a in field:
+            y = 0
+            for coeff in reversed(coeffs):
+                y = field_mul(y, a, 2) ^ coeff
+            values.append(y)
+        rows.append(tuple(values))
+    assert len(set(rows)) == 4**4
+    # X,Z,-X,-Z have mean zero. Use the actual order of each matrix word.
+    x = pauli(2, 1, 0)
+    z = pauli(2, 0, 1)
+    gates = [x, z, scale(x, -1), scale(z, -1)]
+    assert mul(x, z) != mul(z, x)
+    products = {w: chain(*(gates[i] for i in w)) for w in product(field, repeat=4)}
+    singleton = 0
+    for word in product(field, repeat=4):
+        if 1 not in Counter(word).values():
+            continue
+        total = add(*(products[tuple(row[i] for i in word)] for row in rows))
+        assert total == [[0, 0], [0, 0]]
+        singleton += 1
+    assert singleton == 216
+    print("PASS  256 cubic evaluations and 216 singleton fourth-moment words")
+
+
 def main():
     print("Part I. Statistical coding")
     statistical_checks()
+    check_schedule()
     print("Part II. Two shares with a public reference string")
     computational_checks()
     print("Part III. Three shares without setup")
     three_share_checks()
+    print("Part IV. Equal quantum shares and prescribed horizons")
+    paired_columns()
+    character_checks()
+    check_twirl()
+    test_resolvent()
+    stopped_and_trial()
+    check_moments()
+    rectangle_checks()
+    check_unchanged_pairs()
+    scales()
     print("PASS (exact finite checks only)")
 
 

@@ -3,7 +3,7 @@
 \usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,microtype}
 \usepackage{array,tabularx}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
-\usepackage[bookmarksnumbered,hidelinks]{hyperref}
+\usepackage[hidelinks,bookmarksnumbered,bookmarksdepth=2]{hyperref}
 \hypersetup{pdftitle={Continuous Split-State Non-Malleable Codes for Quantum Messages: Statistical capacity and a computational phase transition},pdfauthor={Qian Peng and Peiwei Wu}}
 \raggedbottom
 \setlength{\emergencystretch}{2em}
@@ -64,18 +64,18 @@
 
 \title{Continuous Split-State Non-Malleable Codes\\for Quantum Messages\\[.45em]
 \large Statistical capacity and a computational phase transition}
-\author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}
+\author{Qian Peng\thanks{Corresponding author. Email: \texttt{qianpeng@student.unimelb.edu.au}}
 \and Peiwei Wu}
 \date{December 31, 2026}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Laboratories receive one encoding of a quantum message and may submit systems for decoding up to \(T\) times. Success allows another call. Rejection forces erasures from then on. We require one simulation of all decoded systems and an untouched reference, with at most one delivery of the input and possibly entangled replacements in the other slots.
+Two separated laboratories receive one encoding of a quantum message. Each successful submission permits another call, up to a horizon \(T\). The first rejection makes erasure permanent. A simulator must reproduce the entire ordered record and an untouched reference. It may deliver the input once and supply jointly entangled replacements elsewhere.
 
-For two shares we prove that the statistical capacity at fixed \(T\) is \(1/(T+1)\). The converse uses finite spatial strategies. Achievability holds in full diamond norm for arbitrary commuting laboratories. Thus any diverging horizon forces vanishing statistical rate for two shares.
+At each fixed \(T\) the two-share statistical capacity is \(1/(T+1)\). One uniform polynomial-time family attains the limit with vanishing full diamond error against arbitrary commuting laboratories. The converse needs only finite spatial strategies.
 
-Under post-quantum decisional learning with errors, two shares with a fresh public reference string or three shares without setup suffice for every polynomial horizon. Each construction has aggregate rate tending to one with unequal lengths and confines quantum storage to one share. With equal lengths the respective rates tend to one half and one third. The three-share code also approaches one half when the two classical shares together have the length of the first. Its proof compares consecutive marked prefixes of returns. One operator estimate permits disclosing the preceding prefix and another bounds the mass of guessing the next one. This reduces a long comparison to one selected position, with no dimension factor for the laboratories' shared entanglement.
+Under post-quantum decisional plain learning with errors, two equal shares carrying quantum data achieve limiting rate one with a fresh uniform public reference string, even counting that string once. The same family works for every polynomial horizon. With no setup, for each prescribed polynomial horizon bound we obtain rate tending to one with one classical and one quantum share, or one half at equal lengths. Three shares without setup attain aggregate rate tending to one for a single family at all polynomial horizons. These computational statements concern polynomial-time spatial strategies and joint tests. Conditional on public data, the message and reference, the laboratory resource and private encoding coins have a product law. The proofs compare unnormalized prefixes, retaining the opening probability as well as the state on success.
 \end{abstract}
 
 \section*{Introduction}
@@ -90,28 +90,35 @@ Here \(R\) accompanied the original message \(M\), and \(Y_j\) is the answer in 
 How much storage does it take to guarantee that every record admits such a description, allowing a random delivery time or no delivery at all? The question concerns a single issuance. Asking for the original qubit in both of the first two slots would already conflict with no-cloning.
 
 \subsection*{Which rate changes with the security requirement?}
-We count message qubits per stored bit or qubit, summing over all shares. The laboratories retain private memory and learn only whether they may continue. The decoder keeps a single bit between calls. Here are the limiting rates. The last five rows use one share with a quantum register and otherwise classical storage.
+We divide the number of message qubits by the total number of stored bits and qubits. The laboratories keep private memory and learn only whether another submission is allowed. The decoder keeps one mutable bit. In a CQ pair only one share carries qubits. In a QQ pair both do.
+
 \begin{center}
 \small
-\renewcommand{\arraystretch}{1.08}
+\renewcommand{\arraystretch}{1.12}
 \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}lll r@{}}
 \toprule
-Security & Shares & Setup & Lengths & Rate\\
+Criterion & Setup & Allocation & Horizon & Limit\\
 \midrule
-Statistical, fixed \(T\) & 2 & Optional & Unrestricted & \(1/(T+1)\)\\
-Statistical, \(T\to\infty\) & 2 & Optional & Unrestricted & \(0\)\\
+Statistical & Optional & Two shares & Fixed \(T\) & \(1/(T+1)\)\\
+ & Optional & Two shares & \(T\to\infty\) & \(0\)\\
 \midrule
-Computational & 2 & Public CRS & Unequal & \(1\)\\
- & 2 & Public CRS & Equal & \(1/2\)\\
- & 3 & None & Unequal & \(1\)\\
- & 3 & None & \(b,b/2,b/2\) & \(1/2\)\\
- & 3 & None & Equal & \(1/3\)\\
+Computational & CRS & CQ, unequal & All polynomials & \(1\)\\
+ & CRS & CQ, equal & All polynomials & \(1/2\)\\
+ & CRS & QQ, equal & All polynomials & \(1\)\\
+\addlinespace
+ & None & CQ, unequal & Prescribed bound & \(1\)\\
+ & None & CQ, equal & Prescribed bound & \(1/2\)\\
+\addlinespace
+ & None & Three, unequal & All polynomials & \(1\)\\
+ & None & Three, \(b,b/2,b/2\) & All polynomials & \(1/2\)\\
+ & None & Three, equal & All polynomials & \(1/3\)\\
 \bottomrule
 \end{tabular*}
 \end{center}
-The first two rows give capacities with vanishing full diamond error. An independent public common reference string (CRS) does not change the converse. The computational rows are achievable under the same post-quantum decisional learning with errors (LWE) hypothesis, specified in \eqref{c2}. A single family for each allocation works for every polynomial horizon. Only the two-share construction uses the CRS. In the penultimate row \(b\) counts the classical and quantum wires of the first share together.
 
-Why keep the whole record? Consider three successful one-qubit slots. Put a uniformly Pauli-encrypted input qubit in the first slot and the two key bits in the next two slots, one per slot in the computational basis. Each marginal is constant. Together the answers recover the input with its reference entanglement intact. In an ideal record a positive probability of delivery to any slot would make that marginal depend on the input. With all delivery probabilities zero, joint recovery is impossible.
+The statistical entries are capacities for vanishing full diamond error. An optional finite public common reference string (CRS) is fresh and independent. The computational entries are achievable under the same post-quantum decisional learning with errors (LWE) assumption~\eqref{c2}, with a fresh uniform CRS precisely where indicated. In the three-share rows only the first share carries qubits, and \(b\) is its entire length. A row marked \emph{All polynomials} uses one code family for every admissible polynomial horizon. In a row marked \emph{Prescribed bound} we first fix a polynomial \(T_0\), then choose a family covering all \(T\le T_0\).
+
+Why keep the whole record? For \(k\ge2\), restrict the message to a qubit subspace. Put its uniformly Pauli-encrypted state in one answer with fixed unused wires. Encode the two key bits in four orthogonal states of a second answer. Both marginals are constant, yet the observer can recover the input and its entanglement with a reference. In an ideal record with constant marginals every delivery has weight zero. Separate tests of the slots would miss this distinction.
 
 The statistical converse turns the given decoder into several transmission channels and tests a joint compression of the original shares. The construction has to prevent this use of several slots together. It spreads one block into a longer register and removes the extra qubits on each return before joint decoding. Spectral projections separate amplitudes in the proof. Their interference matters, and its control will require a one-sided estimate for two different vectors.
 
@@ -122,10 +129,15 @@ With a third share we can replace the two signed arrays by a deterministic relat
 
 Part~III marks unchanged returns of \(Y\) and keeps the other returns literally. On a match the other two lists determine this marked list. A comparison of consecutive prefixes lets us disclose the previous prefix while testing just one new position. The disclosed information can be correlated with the first seed of an alternating extraction. A common purification deals with that dependence. These two steps remove the need to set a horizon or a bound on the Schmidt number in the statistical comparison.
 
+\paragraph{Two ways to use the second share.}
+If the second share carries only classical data, it can contribute an acceptance effect to a joint comparison. With a long quantum return, the decoder also needs the system that carries the rest of the message. We commit to this system with a short coherent seed on the first share and put the opening on the second. A successful opening can be rare. Comparing normalized outputs would lose exactly the information that decides whether the next slot is live. Part~\ref{part:both} instead averages an operator built from the opening maps and regularizes it on efficiently prepared states. This gives rate one even at equal lengths.
+
+For two shares without setup we go back to a classical component. A deterministic map of the two words must keep its honest output uniform even given the values for all changed pairs. Equal pairs must be marked without revealing that output. A simultaneous comparison for this list gives a code whose word lengths depend on a bound for the number of submissions. Section~\ref{sec:allplain} isolates a weaker comparison that would remove this dependence and explains its implications for Arthur--Merlin communication.
+
 \subsection*{Which earlier models admit the same observations?}
 
 \paragraph{Classical split states.}
-Cheraghchi and Guruswami~\cite[Theorem~3.1 and Corollary~5.4 of the preprint]{CG} established the classical single-use split-state capacity \(1/2\). Wang and Tan~\cite{WT} give an explicit classical construction approaching that rate. Faust, Mukherjee, Nielsen and Venturi~\cite{FMNV} developed continuous non-malleability with self-destruction. Dachman-Soled and Kulkarni~\cite[Theorem~5]{DSK} give a black-box reduction lower bound in a no-CRS experiment revealing valid changed codewords. In the plain-model result of Ostrovsky et al.~\cite[Definition~3 and Theorems~1,~3]{OPVV}, decoding to either challenge message produces a common special response.
+Cheraghchi and Guruswami~\cite[Theorem~3.1 and Corollary~5.4 of the preprint]{CG} established the classical single-use split-state capacity \(1/2\). Wang and Tan~\cite{WT} give an explicit classical construction approaching that rate. Faust, Mukherjee, Nielsen and Venturi~\cite{FMNV} developed continuous non-malleability with self-destruction. Dachman-Soled and Kulkarni (DSK19)~\cite[Theorem~5]{DSK} give a black-box reduction lower bound in a no-CRS experiment revealing valid changed codewords. In the plain-model result of Ostrovsky, Persiano, Venturi and Visconti (OPVV18)~\cite[Definition~3 and Theorems~1,~3]{OPVV}, decoding to either challenge message produces a common special response.
 
 Aggarwal, D\"ottling, Nielsen, Obremski and Purwanto~\cite[Theorem~1]{ADNOP} give an eight-state classical construction. Venturi~\cite[Theorem~4.3]{Venturi} obtains continuous security for three classical split states against a super-strong oracle. A query uses local functions on the original strings. The answer can expose an entire changed codeword. Brian, Faonio and Venturi~\cite[Theorem~1]{BFV} obtain plain-model continuous threshold secret sharing for \(t>2n/3\) under commitment and auxiliary-code hypotheses. This includes \(t=n=3\), with a different reconstruction rule and storage measure.
 
@@ -140,6 +152,8 @@ Peng and Wu~\cite{Class} prove a classical-message continuous rate separation un
 
 \paragraph{Quantum messages.}
 Batra, Boddu and Jain~\cite[Section~5, Theorem~5 and Corollary~1 of the preprint]{BBJ} already encode a quantum message in one quantum and two classical components for a single decoding. Boddu, Goyal, Jain and Ribeiro~\cite[Theorems~1--2 of the preprint]{BGJR} treat two shares and a reference, achieving an average-case rate approaching \(1/11\) and a worst-case sublinear payload. Ananth and Goldin~\cite{AG} study security given multiple copies of cryptographic states. Our submissions start from one encoding.
+
+Boddu, Chakraborty, Lim and Pistoia~\cite{Listing} list a manuscript on rate-one computational split-state coding against quantum adversaries. We cite it as related work on the non-continuous problem. The listing specifies no horizon or observation rule, so we draw no conclusion about its scope for the stopped record. Gunn, Ju, Ma and Zhandry~\cite{GJMZ} show how to commit to a quantum message using encryption. We use their isometry in Section~\ref{sec:equalcode} and prove the additional estimate required for joint openings.
 
 For classical words with spatial entanglement see~\cite{PW1}. The one-use quantum capacity for commuting operators is \(1/2\)~\cite{Single}. Communication rounds there precede a single output. We adapt the transmission and frame arguments to control several returns.
 
@@ -166,11 +180,14 @@ A circuit description of the joint law is particularly useful. Each laboratory b
 In the two-share commuting model \(\qc\) each list channel has a positive Choi matrix over its local unital operator algebra and satisfies the partial-trace identity of Appendix~\ref{sec:reduction}. The two algebras commute elementwise and admit an arbitrary joint state, possibly singular. Within a laboratory the entries need not commute. Finite-dimensional shared states and local channels give \(C_{\mathrm q}\). The statistical proof covers all intermediate classes.
 
 \subsection{One possible delivery}
-Let \(P\) be the public setup, a constant when there is no setup. For the product form of the ideal channel we require, after any allowed preprocessing and conditional on \(P=p\),
-\[
- \rho^p_{MRL_A L_B}=\rho^p_{MR}\otimes\sigma^p_{L_A L_B}.
-\]
-Here \(L_A,L_B\) denote the laboratory inputs. For three shares include \(L_C\) with \(L_A L_B\) on both sides. In the commuting model \(\sigma^p\) denotes a state on their joint algebra, with no tensor factorization between the laboratories required. Independence is from the \emph{joint} message and reference. Given the strategy and resource, the simulator produces a prefix length \(s\), a private label \(j\in\{0,\ldots,s\}\) and the other successful outputs. Write their positive substates as \(\omega^p_{s,j}\), with \(\sum_{s,j}\Tr\omega^p_{s,j}=1\). The resulting state, in the orthogonal sectors of the actual output wires, is
+Let \(P\) be the public setup, a constant when there is none. Write \(L=L_A L_B\) for all initial laboratory systems, including \(L_C\) at three sites. In the commuting model \(\sigma_L\) denotes a state on the joint algebra, with no tensor factorization between sites required. After any allowed preprocessing, conditional on \(P=p\) of positive probability, the product model requires
+\begin{equation}\label{eq:tape}
+ \rho^p_{MRL C_{\rm enc}}=
+ \rho^p_{MR}\otimes\sigma^p_L\otimes\tau^p_{C_{\rm enc}} .
+\end{equation}
+Here \(C_{\rm enc}\) denotes the fresh private random tape, including any purifications used to model private randomness. Include in \(R\) every retained test system correlated with the preparation. The instrument extension below allows a general \(\rho^p_{MRL}\) tensored with the independent private tape. The one-bit storage statement concerns mutable decoder state between calls. Public parameters and any CRS remain readable. The experiment schedules one submission per site on every live call through the prescribed horizon, with no separate early-exit output. Every submission is consumed.
+
+Given the strategy and resource, the simulator produces a prefix length \(s\), a private label \(j\in\{0,\ldots,s\}\) and the other successful outputs. Write their positive substates as \(\omega^p_{s,j}\), with \(\sum_{s,j}\Tr\omega^p_{s,j}=1\). The resulting state, in the orthogonal sectors of the actual output wires, is
 \begin{equation}\label{s1}
  \bigoplus_{s=0}^{T}\left(
    \rho^p_R\otimes\omega^p_{s,0}
@@ -179,7 +196,7 @@ Here \(L_A,L_B\) denote the laboratory inputs. For three shares include \(L_C\) 
 \end{equation}
 The first term discards \(M\). In the others an external operation moves \(M\) to \(Y_j\), reordering tensor factors into their actual slots. The simulator sees neither \(M\) nor \(R\). It can prepare its state before routing. It may entangle all literal answers, meaning all successful answers other than the routed one. Neither \(j\) nor the private memories appear in the observation.
 
-Independence from \(M\) alone would be insufficient. A register of \(R\) could share a Bell pair with a laboratory even for fixed \(M\). Returning the laboratory half as a literal would then violate the product form. For the correlated-input extension in Part~II we instead use completely positive maps \(\mathcal S^p_{s,j}\) on \(L_A L_B\) with a trace-preserving sum including the outcome flag. Apply these maps with the identity on \(MR\) and then discard or route \(M\) as above. The product hypothesis recovers \eqref{s1}.
+Independence from \(M\) alone would be insufficient. A register of \(R\) could share a Bell pair with a laboratory even for fixed \(M\). Returning the laboratory half as a literal would then violate the product form. For the correlated-input extensions in Parts~II and~III we instead use completely positive maps \(\mathcal S^p_{s,j}\) on \(L\) with a trace-preserving sum including the outcome flag. Apply these maps with the identity on \(MR\) and then discard or route \(M\) as above. The product hypothesis recovers \eqref{s1}.
 
 \subsection{Two security criteria}\label{sub:criteria}
 For statistical security, each strategy must admit one tuple in \eqref{s1} such that the full diamond norm of the difference of the two channels is at most \(\varepsilon\). Retain \(P\) when present. Bounds on the full trace norm for states on all extensions suffice. Indeed embedding an arbitrary operator and its adjoint in the two off-diagonal corners doubles both trace norms. Jordan decomposition reduces the Hermitian case to states. Convexity and Schmidt decomposition then reduce to pure states of Schmidt rank at most \(d_M\), also for normal inputs with infinite reference. We use \(F\) for the reference in Part~I and \(M_j\) for its \(j\)th possible message partner.
@@ -193,28 +210,30 @@ We require this quantity to be negligible, meaning smaller than every inverse po
 
 The CRS is fresh and independent of the initial auxiliary state. Under a nonuniform QPT assumption with instance-independent polynomial quantum advice, an arbitrary state sequence on polynomial registers can be supplied once as advice. This includes states with no efficient preparation. A test may also leave an arbitrarily large inert extension untouched. An efficient preprocessing may depend on \(P\) before encoding. The independence condition above specifies when \eqref{s1} applies after that step. With uniform LWE security the entire experiment, including preparation, must be uniformly efficient. In neither case can advice depend on hidden setup coins. For a fixed efficient test in the advice model a sequence witnessing nonnegligible advantage could itself be supplied as advice. This observation concerns a choice made before sampling the instance.
 
-In both computational results the reduction has the experiment's payload length \(k(\lambda)\) and horizon \(T(\lambda)\). Both are polynomially bounded. In the uniform model the experiment supplies them in polynomial time on input \(1^\lambda\). Nonuniform choices must be available to the reduction under the matching nonuniform assumption. The negligible function may depend on both lengths, the strategy, the preparation and the test. No simultaneous bound over polynomial degrees at fixed \(\lambda\) is asserted.
+All computational theorems use positive integer payloads and horizons polynomially bounded in \(\lambda\). In the uniform case the experiment and the reduction must obtain the sizes in polynomial time from \(1^\lambda\), possibly through the experiment generator. Under a matching nonuniform assumption the reduction can receive the sizes as instance-independent advice. A single polynomial-size joint advice state is supplied once, before sampling the instance. Efficient preprocessing may use public data. Advice cannot be chosen as a function of the sampled instance.
+
+The scheduler ends the record at \(T\). An online encoder, live decoder or simulator need not know this stopping point. For the prescribed-bound construction their parameters depend on the prior bound \(T_0\). In every case, given the strategy, the same simulator works for all permitted preparations and joint tests. We fix the schedule and experiment before taking \(\lambda\to\infty\). The negligible function can depend on them. No simultaneous estimate over all polynomial degrees at a fixed security parameter is intended.
 
 \clearpage
 \subsection{Capacity and the main results}
-For two shares and fixed \(T\ge1\), let \(C_T\) be the supremum of \(\liminf k/N\) over families with \(N\to\infty\), exact recovery and vanishing statistical error. Both share lengths may vary. For \(T(N)\) we prescribe the length sequence unless stated otherwise (Section~\ref{ss10-3}).
+For two shares at fixed \(T\ge1\), let \(C_T\) be the supremum of limiting lower rates for exact recovery and vanishing statistical error, with a code at every sufficiently large integer storage length \(N\). Both share lengths may vary. Any unused wires are charged. Section~\ref{sec:lengthset} distinguishes prescribed lengths from freely chosen subsequences. Setup is counted separately unless explicitly included. Part~\ref{part:stat} proves the statistical result. Parts~II and~III develop the signed-header and three-share constructions. Part~\ref{part:both} gives the two further two-share theorems.
 
 \begin{theorem}[Statistical capacity]\label{thm:stat}
 For every fixed positive integer \(T\), the capacity against any class between finite spatial and commuting laboratories is
 \[
  C_T=\frac{1}{T+1}.
 \]
-The upper bound uses only the Bell input and finite spatial strategies. The lower bound allows arbitrary commuting representations, including infinite-dimensional ones. A finite independent public CRS visible before the operations does not change the value. For \(T(N)\to\infty\) the limiting constant rate is zero.
+The upper bound uses only the Bell input and finite spatial strategies. For each such \(T\) one uniform polynomial-time family, with no prescribed gap from capacity, has rate deficit and full diamond error \(O_T((\log N)^{-1/128})\). This lower bound allows arbitrary commuting representations, including infinite-dimensional ones. A finite independent public CRS visible before the operations does not change the value. For \(T(N)\to\infty\) the limiting constant rate is zero.
 \end{theorem}
 
-\begin{theorem}[Two shares with public setup]\label{thm:comp}
-Let \(\lambda\ge16\) and assume post-quantum decisional plain LWE as specified in \eqref{c2}. For each payload length \(k\ge1\) as in Section~\ref{sub:criteria}, a perfectly correct polynomial-time code uses a uniform public CRS and has lengths
+\begin{theorem}[One classical and one quantum share with public setup]\label{thm:comp}
+Let \(\lambda\ge16\) and assume post-quantum decisional plain LWE as specified in \eqref{c2}. For every admissible polynomially bounded \(k\ge1\) as in Section~\ref{sub:criteria} there is a perfectly correct polynomial-time code using a uniform public CRS, with lengths
 \[
  k+2\lambda+H,\qquad H,\qquad H=\Theta((\lambda\log\lambda)^3).
 \]
 The decoder stores only a permanent death bit between calls. The same algorithms achieve negligible advantage in \eqref{adv} for every polynomial horizon, including the instrument extension for correlated inputs. There is no random oracle, noninteractive proof system, rewinding or shared decoder secret.
 
-For \(k=\lambda(H+2\lambda)\) the aggregate rate tends to one. For equal classical and quantum (CQ) lengths, padding the classical share with checked zeros gives rate
+For \(k=\lambda(H+2\lambda)\) the aggregate rate tends to one. For equal CQ lengths, padding the classical share with checked zeros gives rate
 \[
  \frac12-\frac{1}{2(\lambda+1)} .
 \]
@@ -236,8 +255,36 @@ There is a uniform polynomial-time code on three shares with no CRS or other set
  \end{array}
 \]
 
-For every polynomial horizon as specified in Section~\ref{sub:criteria}, and every allowed QPT strategy, preparation and joint test, the absolute difference of real and ideal acceptance probabilities is negligible in \(\lambda\). The laboratories may share prior entanglement independent of \(MR\) and of the encoder coins. The statistical estimates are uniform over all finite auxiliary dimensions. For the computational conclusion the entire experiment must be uniformly efficient or supplied with the permitted instance-independent advice under the matching LWE assumption. The family and online simulation rules are independent of the horizon.
+For every polynomial horizon as specified in Section~\ref{sub:criteria}, and every allowed QPT strategy, preparation and joint test, the absolute difference of real and ideal acceptance probabilities is negligible in \(\lambda\). The prior entanglement satisfies~\eqref{eq:tape}. The statistical estimates are uniform over all finite auxiliary dimensions. For the computational conclusion the entire experiment must be uniformly efficient or supplied with the permitted instance-independent advice under the matching LWE assumption. The family and online simulation rules are independent of the horizon.
 \end{theorem}
+
+The next two theorems use the product experiment~\eqref{s1}, the size and advice conventions of Section~\ref{sub:criteria}, and the same hypothesis~\eqref{c2}. Each has perfect recovery on extensions, a polynomial-time encoder and decoder, a forward simulator, and only one mutable decoder bit. We prove the equal-quantum case first, since it uses the signed headers of Part~II.
+
+\begin{theorem}[Result B, equal quantum shares with a CRS]\label{thm:equal}
+There exists a single family with a fresh independent uniform public CRS and two shares each containing \(b\) qubits and \(H\) classical bits. With the parameters of Section~\ref{sec:equalcode},
+\[
+ b=\lambda^2(H+a+2\lambda),\qquad k=2b-a-2\lambda .
+\]
+For every admissible polynomial horizon the advantage~\eqref{adv} is negligible. Both \(k/[2(b+H)]\) and \(k/[2(b+H)+|\mathrm{CRS}|]\) tend to one, where the string length is in bits. This is optimal even for unrestricted allocations.
+\end{theorem}
+
+Consequently a half-rate upper bound for equal shares with unrestricted quantum storage and public setup would contradict~\eqref{c2}. The half-rate bound with a classical share follows already from correctness.
+
+\begin{theorem}[Result A, two shares with no setup]\label{thm:plain}
+For every polynomial-time specified polynomial upper bound \(T_0(\lambda)\ge1\) there exists one family secure for every admissible \(1\le T\le T_0\). With \(L\) as in Section~\ref{sec:list} and \(k=\lambda(2L+2\lambda)\), the share lengths are
+\[
+ L,\qquad L+k+2\lambda .
+\]
+Only the second share contains qubits. The aggregate rate is \(\lambda/(\lambda+1)\). Padding the classical share to equal length gives rate \(k/[2(L+k+2\lambda)]\to1/2\). For each fixed \(T\ge2\) covered by the bound, even this rate eventually exceeds \(1/(T+1)\).
+\end{theorem}
+
+Thus the order of the quantifiers without setup in Theorem~\ref{thm:plain} is
+\[
+ \forall\ \text{polynomial bounds }P\quad
+ \exists\,\mathcal C_P\quad
+ \forall\,T\le P .
+\]
+The existence of a single setup-free two-share family for all polynomial horizons remains open. Theorem~\ref{thm:three} has the stronger order with a third site.
 
 \clearpage
 \part{Statistical capacity}\label{part:stat}
@@ -262,7 +309,7 @@ The bound is tight for the worst \emph{marginal} read of an unrestricted broadca
 
 \end{proof}
 
-At \(T=2,3\) and \(d_M=2\) these lower bounds are \(1/2,2/3\). Erasures only reduce the score. An efficient Bell test already gives the obstruction. Asking for the tensor of \(T\) copies with a single untouched reference cannot define a linear ideal channel. Equation \eqref{s2} also rules out any physical joint approximation with those marginals. It does not rule out \eqref{s1}.
+At \(T=2,3\) and \(d_M=2\) these lower bounds are \(1/2,2/3\). Erasures only reduce the score. An efficient Bell test already gives the obstruction. Asking for the tensor of \(T\) copies with a single untouched reference cannot define a linear ideal channel. For fixed \(T,d_M>1\), \eqref{s2} rules out arbitrarily accurate simultaneous marginal reads, including channels with erasures. The single route in~\eqref{s1} is compatible with this obstruction.
 
 Thus in the statistical model the repeated-read requirement gives capacity \(1/2\) at \(T=1\) by Theorem~\ref{thm:stat}, and zero from two calls on. Even one qubit then has error bounded away from zero. The record in the introduction avoids this obstruction because only \(Y_2\) delivers \(M\).
 
@@ -287,7 +334,7 @@ The second inequality follows from weak monotonicity for \(F\) conditioned on \(
 
 \begin{lemma}[One-sided transmission]\label{transmission}
 
-Fix \(0<\delta<1/10\). In direction \(A\), let \(t=\lfloor k-i_B/2-\delta N\rfloor\). If \(t\ge1\), there is a transmission from a fresh \(t\)-qubit input at Alice through the decoder to \(t\) qubits after fixed observer postprocessing. Bob supplies a fixed resource half. All resources are finite. For \(N\ge N_0(\delta)\) the unnormalized accepting Bell score is bounded below by a positive constant depending only on \(\delta\). Decreasing this constant if necessary covers the remaining sizes.
+Fix \(0<\delta<1/10\). In direction \(A\), let \(t=\lfloor k-i_B/2-\delta N\rfloor\). When \(t\ge1\) there is a channel from a fresh \(t\)-qubit input at Alice through the decoder and a fixed observer postprocessing to \(t\) qubits with entanglement fidelity bounded away from zero in terms of \(\delta\). Bob supplies a fixed resource half. All resources here are finite.
 
 \end{lemma}
 
@@ -302,9 +349,9 @@ Rotate \(F=L S\) by Haar \(U\), where \(d_1=|L|=2^t,d_2=|S|=d_M/d_1\). The secon
 \]
 To verify the estimate, conjugating \(\theta\) on both sides by \(I\otimes\omega_B^{-1/4}\) gives a matrix \(Z_0\) with \(\operatorname{Tr}Z_0^2\le4\,2^q/(m_0d_M)\) by the preceding order bound. H\"older costs \(d_1\) for squared trace norm. The twirled \(L\)-swap has identity and full-swap coefficients \(d_1(d_2^2-1)/(d_M^2-1)\le1/d_1\) and \(d_2(d_1^2-1)/(d_M^2-1)\le1/d_2\). Subtracting the center cancels or improves the first term.
 
-For a good \(U\), purification alignment gives a purification of \(I_L/d_1\otimes\theta_B\) with overlap at least \(\sqrt{m_0}-o(1)\) with the rotated original. Starting with a Bell pair on \(L\) and the new input, and an independent shared purification of \(\theta_B\), Alice can produce that purification by a local isometry on the two purifying halves. She submits the \(A\) system. After decoding, \(\bar U\) and restriction to \(L\)'s partner recover a perfect Bell pair in the rotated original. Thus the new experiment passes the \emph{accepting} Bell test with probability at least \((\sqrt{m_0}-o(1))^2\), since the rotated original is in its unit-probability subspace. The test vanishes on rejection. Since \(i_B\le 2k\le 2N\), this gives a uniform positive bound for \(N\ge N_0(\delta)\).
+For a good \(U\), purification alignment gives a purification of \(I_L/d_1\otimes\theta_B\) with overlap at least \(\sqrt{m_0}-o(1)\) with the rotated original. Starting with a Bell pair on \(L\) and the new input, and an independent shared purification of \(\theta_B\), Alice can produce that purification by a local isometry on the two purifying halves. She submits the \(A\) system. After decoding, \(\bar U\) and restriction to \(L\)'s partner recover a perfect Bell pair in the rotated original. Thus the new experiment passes the \emph{accepting} Bell test with probability at least \((\sqrt{m_0}-o(1))^2\), since the rotated original is in its unit-probability subspace. The test vanishes on rejection. This proves the claim directly for the trace-decreasing success channel.
 
-For \(N<N_0(\delta)\) the laboratories can ignore the fresh input and submit the two halves of a fixed honest encoding. The decoder accepts with certainty. A fixed \(t\)-qubit answer then has Bell score \(2^{-2t}\ge 2^{-2N_0(\delta)}\), since \(t\le k\le N\). Taking the smaller of the two bounds proves the claim at every size. Only the large-\(N\) estimate is used for inversion below.
+For the finitely many \(N<N_0(\delta)\) below the large-length threshold, send a fixed honest encoding and use constant postprocessing. The accepting Bell score is \(2^{-2t}\ge 2^{-2N_0(\delta)}\) since \(t\le k\le N\). Decrease the common lower bound accordingly.
 
 \end{proof}
 
@@ -356,7 +403,7 @@ The proof has three operations whose order matters.
 \item On the remaining part, the rejection tests are estimated on the full positive state before restoring the exact acceptance projectors. Only at the end are prefixes turned into a joint stopped channel.
 \end{enumerate}
 
-The proof is given for fixed \(T\), a fixed small rate slack and a positive integer \(L\) controlling the target error. The limit in block length is taken first. The choice of \(L\) will then give a sequence with vanishing error.
+We first derive the estimates at fixed \(T\), small fixed rate slack and a positive integer \(L\) controlling the error. Section~\ref{sec:uniform} checks their dependence on these parameters before choosing them as functions of the length.
 
 \subsection{The inner circuit and its estimates}\label{ss4-1}
 The argument needs three different kinds of control. A test performed separately on the two shares can be transferred from any message to the mixed message. A pair prepared without the original inputs must satisfy several complementary checks. Finally, we need to evaluate particular joint tests using a small transfer of qubits in the proof. We record the precise bounds together, with proofs in Appendices~\ref{sec:reduction}--\ref{sec:short}. These are adaptations of the one-use estimates of~\cite{Single}. All parameters here and through the end of Part~I refer to the statistical construction.
@@ -565,7 +612,7 @@ For a selected output subsystem \(O\) let \(P_h\) be the spectral projection of 
 \end{equation}
 In the second line \(\bar W=W_h\) prepares \(O\) and a memory from the lab alone. \(U_0\) acts on that memory and the physical input to generate everything except \(O\). It is the unfolding of \(P_h\), so idempotence proves the equality. Indeed \(U_0U_0^*=|I|\operatorname{Tr}_{I^*}P_h\). The corresponding trace of \(M_O(W)\) times \(|I|\) equals \(\operatorname{Tr}_O VV^*\le |O|\|V\|^2 I\). Spectral order gives \eqref{s13}. In particular the new low unfolding costs at most \(1+2^{R/2}\) times the old norm. This extends the local cut of~\cite{Single} to unequal input and output widths.
 
-Here are explicit choices to separate the costs. Let \(J_0=LT\), \(\eta=\alpha/2^{30}\), \(R_A=\lfloor\eta n/(J_0+1)\rfloor\) and \(R_B=\lfloor\eta n\rfloor\). In Section~\ref{ss4-1} take \(\lambda=\eta/(1000(J_0+1)(T+1))\). Constants are fixed as \(n\) grows. For large \(n\) every unfolded component below has norm at most \(2^{\eta n}\) on each side, by \eqref{s13}, including at most \(J_0\) consecutive cuts on Alice. The number of transcript leaves at fixed input words is at most \(2^{o(n)}\).
+Here are explicit choices to separate the costs. Let \(J_0=LT\), \(\eta=\alpha/2^{30}\), \(R_A=\lfloor\eta n/(J_0+1)\rfloor\) and \(R_B=\lfloor\eta n\rfloor\). In Section~\ref{ss4-1} take \(\lambda=\eta/(1000(J_0+1)(T+1))\). We first prove the estimates at fixed \(T,L,\alpha\), and track their dependence in Section~\ref{sec:uniform}. For large \(n\) every unfolded component below has norm at most \(2^{\eta n}\) on each side, by \eqref{s13}, including at most \(J_0\) consecutive cuts on Alice. The number of transcript leaves at fixed input words is at most \(2^{o(n)}\).
 
 \subsection{Alice's repeated projections}\label{ss7-2}
 
@@ -750,28 +797,268 @@ Padding the short share with ignored zeros also yields equal-length rates approa
 
 At any fixed dyadic \(\alpha\) and integers \(L,T\), the circuits are polynomial in \(n\) by field arithmetic, the fixed-depth list in Lemma~\ref{lem:linear}, grid evaluation, symplectic elimination, the inner circuit and mixed qubit preparation. The entropy estimates, choice of a good sweep and polar decompositions are for the security proof only. The number of stored blocks is two. Neither working memory nor common prior entanglement of the laboratories is bounded. The encoder samples private random bits and mixed ancillary qubits. No preshared secret with the decoder is used.
 
-For fixed \(\alpha\), choose \(L\) successively larger and take block thresholds so that the second term of \eqref{s23} is at most \(1/\sqrt L\) above each corresponding threshold. The resulting diagonal family has vanishing error and achieves the fixed-slack limiting lower rate. The capacity statement is information-theoretic. This diagonal argument alone supplies neither an explicit negligible error exponent nor a single polynomial runtime bound uniform in the increasing \(L\). Letting the rate slack go to zero in the supremum proves achievability of \(1/(T+1)\). The same proof includes \(T=1\), recovering the endpoint of~\cite{Single}.
+\subsection{A uniform family attaining the limit}\label{sec:uniform}
+The remainder in~\eqref{s23} was obtained with the accuracy and rate parameters fixed. In particular, a growing tree depth affects both the number of projections and the mass removed per step. We now give a single schedule and verify both costs directly. No target gap \(\xi\) from capacity is supplied to either algorithm.
 
-\paragraph{Which lengths must the family cover?}
-For fixed \(t\), the construction attains its fixed-slack limit at every sufficiently large total length up to a vanishing rate loss. Indeed, its length at internal size \(n\) is
+Let \(g=g(n)\) be the largest positive integer power of two with \(g^{128}\le\lfloor\log n\rfloor\).
+Use
 \[
- N(n)=(t+1+\alpha+\alpha/4096)n+o(n).
+ \alpha=g^{-1},\quad L=g^2,\quad
+ \eta=\alpha/2^{30},\quad J_0=LT,\quad
+ \lambda_c=\frac{\eta}{1000(J_0+1)(T+1)} .
 \]
-For a target \(N\), choose the largest \(n\) with \(N(n)\le N\). Since \(N<N(n+1)\), the unused length is \(o(N)\). Fill it with zeros and ignore those wires on return. A laboratory can prepare these zeros locally, so the error bound is unchanged.
-
-Whenever \(T(N)\ge t\), any \(t\)-call strategy extends by local preparations on the live branch. Tracing out later slots preserves \eqref{s1}, since a route beyond the prefix leaves a literal prefix. Thus if \(T(N)\to\infty\), the upper limiting rate is at most \(1/(t+1)\) for every fixed \(t\), hence zero.
-
-Now prescribe lengths \(N_j\to\infty\) and require a code at each sufficiently late index. Put \(t_*=\limsup_j T(N_j)\). Then
+Here \(\lambda_c\) is the cutoff parameter of Lemma~\ref{lem:inner}.
+Choose
 \[
- \sup_{\text{such families}}\liminf_{j\to\infty}\frac{k_j}{N_j}
-       =\frac{1}{1+t_*},
+ \begin{gathered}
+ d_0=\pow{\lambda_c/8192},\qquad
+ \gamma=\pow{\lambda_c/131072},\\
+ \kappa=2^{-200}(d_0\gamma)^{20},\qquad
+ \eta_{\rm tree}=\kappa^4,\qquad D_{\rm tree}=\cl{2/\kappa}.
+ \end{gathered}
 \]
-with value zero for \(t_*=\infty\). For finite \(t_*\), the integer horizon equals \(t_*\) infinitely often. The fixed-\(t_*\) converse on those indices bounds the lower rate. Eventually \(T(N_j)\le t_*\), so restricting the padded \(t_*\)-call construction and taking the supremum over slack gives the reverse bound. For infinite \(t_*\) a subsequence of horizons tends to infinity, forcing zero lower rate. A trivial message attains zero. Taking \(N_j=j\) gives the all-length statement.
+The rounding in \(d_0,\gamma\) is down to a power of two, allowing negative exponents.
+The last two parameters replace the local \(\eta,L\) of
+Appendix~\ref{sec:linear}.  Check feasibility before forming any quotient, field or tree, using the zero-qubit fallback if \(g\)
+is undefined or below \(128\), if \(D_{\rm tree}>\lfloor\log M_0\rfloor\),
+or if a required length, list or grid does not fit.  Stop list
+enumeration and use the fallback if more than \(n\) nodes or maps
+would be generated.  For all sufficiently large \(n\), uniformly for
+\(1\le T\le 2\sqrt{\log\log n}\), none of these fallbacks applies.
+The encoder and decoder are uniform polynomial-time circuits.  The rate and
+full diamond error satisfy
+\[
+ \frac{k}{N}=\frac{1-O(1/g)}{T+1},\qquad
+ \varepsilon\le O(T^{5/2}/g)+2^{-\Omega(P^2)} .
+\]
+In particular at fixed \(T\) one family, with no external rate or
+error parameter, has both rate deficit and error
+\(O_T((\log N)^{-1/128})\).
 
-If the family may choose its lengths freely, the answer is instead \(1/(1+\liminf_N T(N))\). For finite \(t=\liminf_N T(N)\), every sufficiently late length permits the \(t\)-prefix converse and infinitely many have horizon exactly \(t\). Choose those lengths for achievability. Infinite lower limit gives the diverging case above. For example, horizons one at even lengths and two at odd lengths give \(1/3\) over all lengths and \(1/2\) on even lengths alone. These conclusions concern \(k/N\). Uniform order of \(k\) in a joint limit with \(T\) growing would require additional estimates.
+\paragraph{Tree depth and entropy.}
+In this range \(T=g^{o(1)}\), \(\lambda_c,d_0,\gamma=g^{-3+o(1)}\)
+and \(\kappa=g^{-120+o(1)}\), where the estimates hold uniformly.
+Thus
+\[
+ \begin{gathered}
+ D_{\rm tree}=(\log n)^{15/16+o(1)},\qquad
+ D_{\rm tree}\log\log n=o(\log P),\\
+ \log(1/c_0)=4(D_{\rm tree}+1)\log(1/\kappa)=o(\log P).
+ \end{gathered}
+\]
+Here \(c_0=\eta_{\rm tree}^{D_{\rm tree}+1}\) is the guaranteed light fraction in Lemma~\ref{lem:linear}. Throughout this calculation \(n=P^{1000+o(1)}\).  In Appendix~\ref{sec:linear}
+we have \(\ell=\Theta(P^{12})\).  The branching is \(O(\log n)\),
+so the total node count is \(P^{o(1)}\).  The two evaluation fields
+for the one-bit list on \(\ell\) bits have orders at most
+\(O((\ell+1)\gamma^{-40})\) and
+\(O((1+\log((\ell+1)\gamma^{-40}))\gamma^{-40})\), respectively.
+Counting the second multiplier gives \(P^{12+o(1)}\) maps in all.
+At every depth \(M_i\ge P^{988-o(1)}\), and
+\(q_i\le P^{12+o(1)}\).  The shift search uses the exact
+integer polynomials of Appendix~\ref{sec:linear}.
 
-\paragraph{A uniform range of horizons.}
-Some functions \(G(N)\to\infty\) and \(\epsilon(N)\to0\) allow a relative \(1+o(1)\) capacity estimate simultaneously for \(1\le T\le G(N)\) at error threshold \(\epsilon(N)\). Indeed for each \(j\) the converse gives a common positive error threshold \(\epsilon_j\le1/j\) and a length cutoff beyond which every \(T\le j\) has rate at most \((1+1/j)/(T+1)\). Failure would give a vanishing-error countersequence at one fixed horizon in this finite set. At the same threshold, increase the cutoff until the construction gives at least \((1-1/j)/(T+1)\) for each such horizon. The padding argument above covers every sufficiently large total length. Taking increasing cutoffs and decreasing thresholds defines \(G,\epsilon\) piecewise. This argument gives no polynomial lower bound on \(G\).
+For clarity, the entropy estimates in that appendix remain uniform.
+The normalization loss \(a\) there is at most
+\(P^{40}+1+D_{\rm tree}\log(1/\eta_{\rm tree})\).
+For every current word length \(s_{\rm node}\) it satisfies
+\(a+1=o(\kappa s_{\rm node})\).
+In the stopping argument the two child entropy bounds therefore
+have absolute \(O(\kappa s_{\rm node})\) slack in sum.  The interval
+and shift comparisons use a bounded number of chain-rule differences
+per shift followed by averaging, with spectral gap at least \(1/2\).
+The summed additive remainder in Lemma~\ref{lem:drop} is
+\(O((s_{\rm node}/\ell)2^{-\ell})\).
+In the spectral second moment the lower cap loses at most \(a\),
+the excess up to \(2s_{\rm node}\) is bounded in square by
+\(O(s_{\rm node})\) times its first moment, and the remaining
+geometric tail is exponentially small in \(s_{\rm node}\).
+Consequently the mean squared deviation per block is still
+\(O(\kappa\ell^2)\) with an absolute constant.
+The mean bit distance is
+\[
+ O(\sqrt\kappa/d_0+\gamma^{20}+2^{-d_0\ell/4})
+ \le g^{-57+o(1)} .
+\]
+By \eqref{eq:cont} the entropy deficit is \(o(\gamma)\).
+Also \(a+1=o(\gamma M_i)\) and \(\eta_{\rm tree}=o(\gamma)\).
+This gives the same light-mass conclusion including the final
+pinching step.  In Appendix~\ref{sec:rows},
+\((1-c_0)^{P^{41}}\le\exp(-P^{41-o(1)})\).
+
+\paragraph{Rows and data circuit.}
+The tag lengths now obey \(H_1+H_2\le P^{27+o(1)}\) and
+\(H\le P^{60+o(1)}\).  The cutoffs \(R_A,R_B/T,\lambda_c n\)
+are all at least \(P^{1000-o(1)}\).  Thus the spectral costs,
+including the two band changes, still fit.  In the one-row argument
+\(8\gamma(n+M_i)<r/2\) for the local \(r=\lfloor
+\lfloor\lambda_c n\rfloor/1000\rfloor\), and
+\(\gamma M_i\gg P^{36}\).  The first two rows cost \(o(P^{36})\)
+in the exponent.  The four-row probability remains
+\(2^{-\Omega(P^3)}\).
+For the data circuit \(u\sim n/g\), \(D-L_0\ge u-P^{88}\),
+and \(t_f\log(n+2)+H+\log^2(n+2)=o(u)\).
+The frame union bound still has \(H=o(t_f)\).
+The smaller-rank estimate uses \(2v-b_g\le-3u/32\)
+when \(v\le u/64\).  The larger-rank estimate uses
+\eqref{eq:kernel} with the explicit \(O(t_f\log(n+2))\)
+remainder.  Hence \eqref{eq:prod} holds with \(2^{-u/256}\)
+also in this range.
+
+\paragraph{Secrecy and the stopped comparison.}
+In Section~\ref{ss5} the number of advice coordinates is
+\(O(T^2P^{310})=o(P^{312})\).  Per coordinate there are at most
+\(O(T+1)\) words of length \(O((T+3)P^{630})\).
+Together with the initial reports this costs at most
+\(P^{940+o(1)}=o(h)\) bits and bounds the logarithm of the
+number of leaves.  The recursion error \(40^{q^2}2^{-t/8}\)
+is absorbed and the secrecy errors are \(2^{-\Omega(p)}\).
+The recursive grids fit since \(P^{624}\log n=o(P^{630})\),
+\(P^{136}\log^2 n=o(P^{150})\), and
+\(P^{228}\log n=o(P^{240})\), allowing the fixed grid constants.
+The polynomial input-width factor for Alice's \(O(Tn)\) bits
+does not change these exponents.
+
+The logarithm of Alice's unfolding cost is at most
+\(J_0(1+R_A/2)\le\eta n\) eventually.
+Since \(b,c\le n\), the exponent in \eqref{s14} is at most
+\(2\eta n+P^{72}-2n/g=-\Omega(n/g)\).
+The leaf count is absorbed in the first term of \eqref{s11},
+and the mass-weighted terms sum by Cauchy--Schwarz as before.
+Thus \(\zeta=2^{-\Omega(P^{68})}\) still pays for \(2^{H+4m}\)
+in \eqref{s18}.  For Appendix~\ref{sec:short},
+\(j_0\le P^{8+o(1)}\).  Even over \(T\) slots the logarithm of the coefficient
+cost in \eqref{eq:shortpoly} is at most \(P^{68+o(1)}\),
+and the support and the logarithm of the product-expansion cost are at most
+\(P^{996+o(1)}=o(\eta n)\).  In particular
+\(16\eta n+P^{996+o(1)}<h/4\),
+\(\ell_{\rm key}+O(H+m)+P^{68+o(1)}=o(p)\), where
+\(\ell_{\rm key}\) is the key length in Section~\ref{ss5},
+and the two product-test exponents are bounded by
+\[
+ 4\eta n-u/256+o(\eta n),\qquad
+ 4\eta n-\lfloor16\eta n\rfloor/2+o(\eta n).
+\]
+Both are \(-\Omega(n/g)\).
+The spectral-tail charge per leaf in Section~\ref{ss9-1}
+is absorbed by \(R_{\min}\gg P^{940+o(1)}\).
+The positive-test approximation costs
+\(T2^{-4P^2}(1+2^{-4P^2})^{T-1}\) before taking square roots.
+There are at most \((LT+1)^2\) pairs of Alice arms per prefix.
+All these losses and the changed-index and local purity errors
+are \(2^{-\Omega(P^2)}\) in total, apart from the sweep term.
+
+For a prefix of length \(r\), the latter gives vector loss
+\(d_r=r^{3/2}/\sqrt L\) in \eqref{s19}.  The unsplit norm on
+the positive input is at most \(1+o(1)\), so factoring the
+difference of squares costs at most \(2(1+o(1))d_r+d_r^2\)
+up to the preceding exponentially small errors, on either input.
+Here \(d_T=o(1)\).  Each \(B_r\) enters at most two stopped
+sectors in \eqref{s22}, including the terminal convention.
+Normalization costs at most a further factor two.
+Summing \(O(\sum_{r=1}^T d_r)\) proves the displayed estimate.
+The fixed-wire closure costs no additional error.
+The field orders for exhaustive search are polynomial, the large
+degree fields use the tower, and the actual list sizes, grid areas,
+and number of reversible evaluations are polynomial in \(n\).
+All fallbacks are length or integer tests.  The sweeps, spectral
+cuts and the choice of an ideal tuple are proof operations only.
+
+\subsection{Prescribed lengths and freely chosen subsequences}\label{sec:lengthset}
+Apply the same dyadic rule at the storage budget \(N\) to define \(g(N)\). For fixed \(T\), use the internal length
+\[
+ n=\left\lfloor\frac{N}{T+1+4/g(N)}\right\rfloor .
+\]
+For large \(N\), \(g(n)\ge g(N)/2\). By the exact length identity of Section~\ref{ss10-3}, \(a+n+h+2m-P\le (T+1+(1+1/4096)/g(n))n+1+2m\), which fits. Fill unused positions with fixed zeros and ignore them on return. This preserves the estimates since the laboratories may prepare and discard these wires locally. The same schedule includes \(T=1\), recovering the endpoint of~\cite{Single}.
+
+Fix an unbounded set \(\mathcal N\) of integer lengths in advance.
+Require a code at every sufficiently large \(N\in\mathcal N\), with
+prescribed positive integer horizon \(T(N)\).  Set
+\(t^*=\limsup_{N\in\mathcal N}T(N)\), with \(N\to\infty\) along this set in both limits below.
+The supremum of the limiting lower rates on this set is
+\(1/(1+t^*)\), with value zero for \(t^*=\infty\).
+Indeed a strategy for any shorter prefix extends by local
+preparations on the live branch.  Tracing out the suffix preserves
+\eqref{s1}, since a route beyond the prefix becomes a no-route term.
+For finite \(t^*\), the horizon equals \(t^*\) infinitely often
+and is eventually at most \(t^*\).  The fixed-horizon converse on
+those lengths gives the upper bound.  Use the \(t^*\)-call family
+on all sufficiently large lengths, with ignored padding to fill the
+budget, and truncate its observation to \(T(N)\) calls for the lower
+bound.  For infinite \(t^*\), take a subsequence tending to infinite
+horizon and apply every fixed prefix bound on that subsequence.
+The zero-qubit code attains rate zero.  If \(T(N)\to\infty\) on
+\(\mathcal N\), the entire rate sequence tends to zero.
+
+If the supremum instead permits choosing an arbitrary subsequence of
+the prescribed lengths, the value is
+\(1/(1+\liminf_{N\in\mathcal N}T(N))\).
+For finite liminf the least recurrent horizon occurs infinitely
+often and eventually lower bounds all horizons.  Apply the same
+construction on its occurrences and the prefix converse on any
+chosen subsequence.  Infinite liminf is the diverging case above.
+These conclusions concern \(k/N\).  They do not give a relative
+estimate for the payload at arbitrary growing horizons.
+
+For example, if \(T(N)=1\) at even lengths and \(2\) at odd lengths, requiring all lengths gives \(1/3\). Selecting only even lengths gives \(1/2\). Replacing \(2\) by \(N\) gives zero limiting lower rate with mandatory coverage, although the rates need not converge to zero along even lengths.
+
+\subsection{A short uniform range of growing horizons}\label{sec:window}
+For large integer \(N\), let
+\(W=\lfloor\sqrt{\lfloor\log\lfloor\log N\rfloor\rfloor}\rfloor\)
+and \(e_N=2^{-\lfloor W^2/256\rfloor}\).
+For \(1\le T\le W\), the supremum of \(k/N\) at length \(N\)
+and full diamond error at most \(e_N\) is
+\((1+o(1))/(T+1)\), uniformly in that range.
+There is a separate code for each requested \(N,T\).
+For the lower bound use the preceding uniform choice with
+\(n=\lfloor N/(T+1+4/g(N))\rfloor\), where \(g(N)\) uses
+the same rule as \(g(n)\).  Then \(g(n)\ge g(N)/2\) and
+\(T\le2\sqrt{\log\log n}\) eventually.  The length identity of Section~\ref{ss10-3}
+leaves room for the ceiling and \(2m\), with unused positions
+padded and ignored.  The relative rate loss is \(O(1/g(N))\)
+and \(W^{5/2}/g(n)=o(e_N)\).
+
+For the upper bound we may suppose \(k/N\ge1/(T+1)\).
+For a public setup first fix a string with Bell error at most
+\(e_N\) as in Section~\ref{ss11}, allowing arbitrarily small
+approximation.  Set \(\delta=W^{-4}\) in Lemma~\ref{transmission}.
+Use a direction only if its pre-slack size \(k-i_B/2\), or the
+symmetric size, is at least \(2\delta N\).
+Otherwise set its transmitted length to zero.
+This loses at most \(2\delta N+1\) per slot compared with
+the pre-slack sizes.  Each used direction has \(t\ge\delta N-1\),
+\(m_0\ge\delta/6\) eventually and purification loss at most
+\(\sqrt2\,2^{-\delta N/4}m_0^{-1/4}=o(\sqrt\delta)\).
+Thus \(F_e\ge\delta/24\) and \(\eta\ge\delta/48\) in
+Section~\ref{ss3-2}.  Even a filler has Bell score at most
+\(2^{-k}\le 2^{-\delta N}\).
+Centering the full-success block and applying the inverses costs
+at most
+\[
+ 2\big((T+1)e_N+T2^{-\delta N}\big)(96/\delta)^T
+ =2^{-\Omega(W^2)} .
+\]
+Here the first term includes the actual comparison error and
+the upper bounds on the \(T\) route weights.  The inverse contributes
+only \(O(W\log W)\) in the logarithm.
+
+After normalization by \(N\), \eqref{s5} therefore holds with a
+common additive allowance \(\rho=O(W^{-3})\) on each right side
+by \eqref{eq:cont}, rounding and the discarded sizes.
+Use the normalized notation of Section~\ref{ss3-3}.
+If \(u,v>\rho\), the original sum argument loses at most \(2\rho\).
+If \(u>\rho\ge v\), then \(a\ge Tk+u-(T+1)\rho\)
+and \(b\ge k-u\), and likewise in the other direction.
+If both are at most \(\rho\), then \(a,b\ge k-\rho\) and
+\[
+ k\le(a-rk)_++(b-(T-r)k)_++(T+1)\rho
+\]
+for every \(r\).  Since \(k>(T+1)\rho\), at least one positive
+part is nonzero for every \(r\).  Increasing both \(a,b\) by
+\((T+1)\rho\) gives the zero-information case of the exact
+inequalities.  The floor argument there yields
+\((T+1)k\le1+2(T+1)\rho\).
+This proves the uniform upper bound.  The range \(W\) is
+subpolynomial in \(N\).
 
 \section{Public setup and feedback}\label{ss11}
 
@@ -1124,7 +1411,7 @@ The two inner chains use \(h\) rows apiece. The two exterior chains use \(2h\) a
 For a chain of \(n\) transitions choose an index with exactly \(\lceil\log_2 n\rceil\) fair bits, giving identical outputs on the \(b(n)-n\) unused choices. Orient the transitions along the chain. Their signed differences telescope, so a bound \(\delta\) on this single reduction costs \(b(n)\delta+n\eta\) when the sampler discrepancy per genuine step is at most \(\eta\). In particular \(2b(h)+2b(2h)=6b(h)\) and \(b(n)<2n\). Take common bounds over the fixed number of chains of each kind. This proof needs no uniform choice of a best index or sign.
 \end{proof}
 
-All computational reductions use one execution with their original auxiliary inputs. Only \eqref{c12} incurs a statistical factor \(T\). Given \(k\) as in Section~\ref{sub:criteria}, the reduction sizes the authentication circuit and computes \(J=\lceil\ell/h\rceil\) for the expansion chain. All terms are negligible for each allowed pair \(k,T\). The number of elementary operations per call is polynomial in \(\lambda,k\), with the strategy cost added separately. The sampler, hashes, matrix products, classical control, quantum gates and measurement have uniform descriptions. The simulator's storage and running time through \(T\) calls are polynomial in the same parameters and \(T\).
+All reductions in this part use one execution with their original auxiliary inputs. Only \eqref{c12} incurs a statistical factor \(T\). All terms are negligible for every polynomial \(T,k\). The number of elementary operations per call is polynomial in \(\lambda,k\), with the strategy cost added separately. The sampler, hashes, matrix products, classical control, quantum gates and measurement have uniform descriptions. The simulator's storage and running time through \(T\) calls are polynomial in the same parameters and \(T\).
 
 \clearpage
 \section{Counting and the separation}\label{cs8}
@@ -1148,9 +1435,15 @@ Charging the setup once adds \(O(1/\lambda)\) to the reciprocal rates and leaves
 Exact recovery forces \(k\le N\). With one classical share of length \(b\) and one quantum share of length \(b\) it forces \(k\le b\) by the Schmidt-number argument of Proposition~\ref{prop:storage}. This proves optimality in the two allocations and completes the proof of Theorem~\ref{thm:comp}.
 
 \paragraph{What the separation proves.}
-Boddu, Chakraborty, Lim and Pistoia~\cite{Listing} list a manuscript on computational rate one against quantum adversaries. Its listing gives no message space, horizon or observation rule. The comparison here holds for the stopped quantum record of Section~\ref{model}.
+This separation concerns the stopped quantum record of Section~\ref{model}. Even in the CQ allocation, the observer may apply a single test to the reference and every successful quantum answer.
 
-For \(T\ge2\) even the balanced rate eventually exceeds the statistical ceiling \(1/(T+1)\) of Theorem~\ref{thm:stat}, proved in Part~\ref{part:stat}. The unrestricted rate tends to one already for \(T=1\). The same family and simulator work for all polynomial horizons. The reduction uses the horizon to run the experiment. The online code and simulator need no advance horizon. The statistical converse allows arbitrary purification isometries and inverts accepting maps using a full-norm estimate. Neither step follows from \eqref{adv}.
+For each fixed \(T\ge2\) the balanced computational rate eventually
+exceeds the statistical ceiling \(1/(T+1)\).  For any diverging
+admissible horizon the statistical constant rate is zero.
+For \(k=\lambda(H+2\lambda)\) the unequal-length rate tends to one already at \(T=1\).
+The same algorithms run online at every admissible horizon.
+The scheduler ends the record at the prescribed length, and the
+reduction has the size information of Section~\ref{sub:criteria}. The statistical converse allows arbitrary purification isometries and inverts accepting maps using a full-norm estimate. Neither step follows from \eqref{adv}.
 
 For an additional check of the distinction, fix the public data and encode half a Bell pair. After tracing the classical fields, \(RC\) is supported on the span of at most \(2^a\) pure vectors, one per expansion seed. The support projection has expectation one there and at most \(2^{a-k}\) on \(I_R/2^k\otimes\sigma_C\), by rank and operator norm. This is a fact about a share marginal, outside the observation in Section~\ref{model}. It supplies no efficient circuit for the projection. Equation \eqref{c19} applies after the expanded key has been replaced by independent uniform bits. The observer still has only one possible delivery, with the same broadcasting obstruction as in Proposition~\ref{prop:read}.
 
@@ -1158,12 +1451,20 @@ For an additional check of the distinction, fix the public data and encode half 
 \part{Three shares without setup}\label{part:three}
 \section{The code and the simulator}\label{sec:code}
 
-The two-share construction uses a public matrix to expand a short secret and a public array to determine keys at changed tags. Here a single deterministic relation among three words replaces the array. We derive even the expansion matrix from a private seed. The main difficulty is proving that we can change the seed throughout the record while leaving every changed-pair computation intact.
+The CQ construction of Part~II uses a public matrix to expand a short secret and a public array to determine keys at changed tags. Here a single deterministic relation among three words replaces the array. We derive even the expansion matrix from a private seed. The main difficulty is proving that we can change the seed throughout the record while leaving every changed-pair computation intact.
 
-We work in the three-laboratory experiment of Section~\ref{model}. There is no setup. We use the product condition in \eqref{s1} and write \(Q_i\) for the decoded output in slot \(i\), reserving \(Y\) for the word in the first share. All auxiliary spaces in this part are finite dimensional. Write \(\tau_b\) for the uniform state on \(b\) classical bits, \(\tn{\cdot}\) for full trace norm and \(\preceq\) for positive semidefinite order. We include branch probabilities in substates.
+We work in the three-laboratory experiment of Section~\ref{model}. There is no setup. We use the product condition~\eqref{eq:tape} for the ideal form~\eqref{s1} and write \(Q_i\) for the decoded output in slot \(i\), reserving \(Y\) for the word in the first share. All auxiliary spaces in this part are finite dimensional. Write \(\tau_b\) for the uniform state on \(b\) classical bits, \(\tn{\cdot}\) for full trace norm and \(\preceq\) for positive semidefinite order. We include branch probabilities in substates.
+
+Theorem~\ref{thm:three} compares the complete observer record.
+Lemma~\ref{lem:one} is an intermediate comparison only on
+\(Z,B_Y,C,\Pi\) and, when requested, one preselected \(T_i^*\).
+The \(X\)-side memory, private list and source are traced out
+for that comparison.  Its dimension independence concerns finite
+auxiliary spaces.  It does not enlarge the computational model
+of Section~\ref{sub:criteria}.
 
 \paragraph{Dependence of the constructions.}
-Part~III draws on the separating advice in Section~\ref{ss5}, the recursive grids in Appendix~\ref{sec:grid}, the shifts and expansion in Sections~\ref{cs2}--\ref{cs3}, and the first-verification comparison in Section~\ref{cs6}. The label formula and choice of powers originate in our unpublished notes \emph{A plain-model three-share code for a stopped quantum record}. We give the necessary arguments here. In our bounded-depth construction~\cite[Section~2]{Depth}, the simultaneous list comparison reveals all starred or literal labels in a list of length at most \(T_*\). Its parameters pay for that bound. Here Lemma~\ref{lem:one} reveals at most one selected symbol alongside a short transcript. Lemma~\ref{lem:prefix} uses two estimates on the same prefix difference to control the entire matched prefix. Together with the initialization for a correlated seed, this allows the same setup-free code to serve every polynomial horizon.
+Part~III draws on the separating advice in Section~\ref{ss5}, the recursive grids in Appendix~\ref{sec:grid}, the shifts and expansion in Sections~\ref{cs2}--\ref{cs3}, and the first-verification comparison in Section~\ref{cs6}. The new steps are the two estimates for the same prefix difference, the initialization with a correlated seed, and their combination in the setup-free experiment.
 
 \subsection{Parameters and issuance}
 Use \(P,m,n,k,b\) from Theorem~\ref{thm:three}. Other size symbols are local to this part. In particular \(t\) below is a field degree. Each authentication tag still has \(\lambda\) qubits. Set
@@ -1427,7 +1728,7 @@ The factors in each product act on disjoint systems. Both vectors have norm at m
 For any such vector families \(v_y,w_z\) and independent uniform \(y,z\),
 \begin{equation}\label{eq:corr}
              \left|\E_{y,z}f_v(y,z)\langle v_y,w_z\rangle\right|
-             \le 2^{-d/2}.
+             \le (1-2^{-a})2^{-d/2}.
 \end{equation}
 Indeed the Fourier expansion of \(f_v\) is
 \(2^{-a}\sum_{e\ne0}(-1)^{e\cdot v}(-1)^{e\cdot S(y,w)}\).
@@ -1440,10 +1741,13 @@ where \(\widetilde y\) is an independent copy. The absolute Fourier weights sum 
 
 Combining \eqref{eq:stop}, \eqref{eq:discard}, \eqref{eq:comparison} and \eqref{eq:corr}, the joint seed replacement costs in each process at most
 \begin{equation}\label{eq:seed}
- E_{\rm seed}^{(3)}(T)=T2^a\left[Tb_0+4T\sqrt{\delta+\eta}
-                              +\eta+2^{1-p}+2^{-d/2}\right].
+\begin{aligned}
+ E_{\rm seed}^{(3)}(T)=2^a\bigg[&
+ \frac{T(T+1)}{2}\big(b_0+4\sqrt{\delta+\eta}\big)\\
+ &+T\big(\eta+2^{1-p}+(1-2^{-a})2^{-d/2}\big)\bigg].
+ \end{aligned}
 \end{equation}
-This is the sum over \(j\le T\) and the \(2^a\) trial seeds, bounding each \(j\) by \(T\). The independent label served only to compare signed expectations. The actual encoder always uses \(F(X,Y)\). Since \(a\le P^5\), \(\nu=P^6\) and \(d\ge n/2\), this bound is negligible for each polynomially bounded \(T\). No separation of \(T\) changed computations at a single advice coordinate was needed.
+This is the sum over \(j\le T\) and the \(2^a\) trial seeds, using \(\sum_{j=1}^T j=T(T+1)/2\). The independent label served only to compare signed expectations. The actual encoder always uses \(F(X,Y)\). Since \(a\le P^5\), \(\nu=P^6\) and \(d\ge n/2\), this bound is negligible for each polynomially bounded \(T\). No separation of \(T\) changed computations at a single advice coordinate was needed.
 
 \section{The deterministic label}\label{sec:label}
 
@@ -1716,16 +2020,674 @@ Since \(b=k+n+2\lambda\) is even and \(b/2\ge m\), both allocations in Theorem~\
 \]
 Without the extra padding the rate is exactly \(\lambda/(\lambda+1)\). This completes the proof of Theorem~\ref{thm:three}.
 
-\section{Discussion and open problems}\label{sec:open}
-The two computational results concern the same ordered observation. Both exploit the fact that after a first successful verification of the original data one can keep the key in the comparison, and that after rejection one can forget it. They differ in how a changed submission specifies the verification operation. In Part~II a differing tag picks a binding row in a proof distribution. In Part~III a literal label and the first return determine the key, and the remaining consistency test reduces to one newly examined position. A decoder that returned the answer to a laboratory, revealed private memories to the observer or allowed a reset would require a separate analysis.
+\paragraph{Correlated auxiliary inputs.}
+The bound \eqref{eq:three-loss} also holds for the instrument
+extension of Section~\ref{model} on a permitted initial state
+\(\theta_{MRL_1L_2L_3}\) independent, as a whole, of the
+fresh encoding randomness.  In this formulation use the simulator
+of Section~\ref{sec:code} as an instrument on \(L_1L_2L_3\),
+with \(\id_{MR}\) until external disposal or routing of \(M\).
+The product form~\eqref{s1} still requires~\eqref{eq:tape}.
 
-\subsection{Can two shares dispense with the CRS?}
-Does a two-share code without setup achieve computational security for a reference-entangled quantum message in \eqref{s1} at every polynomial horizon under plain LWE? More generally, is there a two-share impossibility result in this experiment? Theorem~\ref{thm:three} establishes sufficiency of three. It leaves necessity open.
+Indeed, at fixed trial value \(v\) put \(M,R,L_1\) on the
+first side of the mathematical dilation, with \(R\) untouched.
+In the dummy process carry \(M\) there as a spectator until routing.
+For each \(y\), tracing out this entire side after its complete
+list operation leaves exactly \(\theta_{L_2L_3}\), since that
+operation is trace preserving before filters.  Thus the
+no-signalling identity for \(R_{y,r}\) and the guessing bound in
+Section~\ref{sec:stop} are unchanged.  The independent draw of
+\(X\) still follows all operators defining \(\Phi_i\).
+The witness obtained by tracing the third memory in
+Section~\ref{sec:prefix} therefore satisfies \eqref{eq:dom}
+with the same parameters.  Lemma~\ref{lem:one} permits arbitrary
+other registers on the first side and uses the same restricted
+marginal.  Section~\ref{sec:corr} uses a single fixed purification
+independent of the classical inputs, which the joint state supplies.
+The stream comparison still runs the preparation once.
+Finally, \eqref{c17}--\eqref{c19} hold for the joint input with
+\(L_0\) containing all laboratory memories.  The identity
+coefficient acts only on \(L_0\), so routing after its action
+and carrying \(M\) through its action give the same joint state.
+The no-verification and rejection marginals still agree after
+discarding \(M\).  This proves the stated instrument bound.
+
+\clearpage
+\part{Two quantum shares and two shares without setup}\label{part:both}
+\section{Equal quantum shares with a public string}\label{sec:equalcode}
+
+Why does the proof for a classical second share stop at one half? At the point of~\eqref{c14}, the second laboratory contributes a positive effect on its input. If that laboratory must return a long quantum system, the final test can inspect it together with the entire first laboratory's contribution. In particular, simply tracing the second output to recover an effect loses the correlations we have to simulate.
+
+We use the encryption commitment of Gunn, Ju, Ma and Zhandry~\cite[equation~(1) and Theorem~5.3]{GJMZ}. Their theorem proves binding from one-time encryption security. Here we need control of a different quantity, the expectation of a joint test multiplied by the probability that a whole prefix opens. We derive that estimate below. A short seed in superposition will allow us to average a Gram operator on efficiently prepared vectors. A second, purely statistical calculation will then apply to the full joint test.
+
+\subsection{Private expansion and the classical fields}
+Keep \(r,V,q,h,c,m\) from Section~\ref{cs2}, with integer \(\lambda\ge16\). In this part put
+\[
+ a=(4\lambda+3)h,\qquad
+ \ell=2\lambda k+\lambda^2+2(k+2\lambda).
+\]
+For polynomial output length \(l\), write \(G_l\) for the private expansion of~\eqref{eq:private-stream} truncated to \(l\) bits. The first \(4\lambda h\) seed bits specify the matrix and the remaining \(3h\) bits the initial state. Each step uses the bounded sampler of Section~\ref{cs2-1}. The proof of~\eqref{eq:hybrid} gives pseudorandomness of this classical output on a uniform seed under~\eqref{c2}. Replacing one output at a time gives the same conclusion for a polynomial list of independent seeds. All local coherent evaluations use the fixed classical function with reversible computation and erasure of the work registers. The reduction receives an ordinary classical challenge.
+
+Let \(n\) be the least power of two at least \(12a\). Use the tower basis in Appendix~\ref{sec:linear} and identify \(n\)-bit vectors with \(\F_{2^n}\). Take \(X,Y\) independent and uniform and put
+\[
+ S(x,y)=\pr_a(xy),\qquad R=2^a,\qquad N=2^n .
+\]
+Here \(\pr_a\) takes the first \(a\) coordinates, \(R,N\) count field labels and words locally, and \(R_0\) denotes the untouched reference. For \(x\ne0\), multiplying by \(x\) is a permutation, so the fibers of \(S(x,\cdot)\) all have size \(N/R\). Both multiplication and inversion are efficient.
+
+Use the arrays of Sections~\ref{cs2-2}--\ref{cs2-3} on the two \(n\)-bit vectors with one important change. Draw a separate uniform \(m\)-by-\((\lambda+1)\) matrix for each side, vector coordinate, tag position and tag-bit choice. This gives \(4nh\) independent matrices. The signature hash matrix is independent of all of these. No expansion matrix is public. In each selected entry the commitment and its opening are
+\[
+ P^\top l+\beta e\pmod q,\qquad
+ l\gets\{0,1\}^m,\qquad e=(0,\ldots,0,q/2)^\top ,
+\]
+where \(\beta\) is the corresponding vector bit. The common header consists of the verification key, both arrays and the one-use signature on their concatenation. Each side also stores its vector and the opening columns for that vector. The tag is the \(h\)-bit hash of the verification key. Thus the classical cost per share and the public length are
+\begin{equation}\label{eq:equalheader}
+ H=4h^2+2hnc+n+hnm,\qquad
+ S_{\rm pub}=2h^2+4nhmc .
+\end{equation}
+The decoder measures the classical fields and checks that the two headers agree, the signature verifies and every opening passes at the selected matrix.
+
+\subsection{Quantum fields and storage}
+Take
+\begin{equation}\label{eq:equalrate}
+ b=\lambda^2(H+a+2\lambda),\qquad
+ k=2b-a-2\lambda,\qquad K=G_\ell(S(X,Y)).
+\end{equation}
+Authenticate using \(E_K\) from Section~\ref{cs3}. Split its \(2b-a\) qubits into \(U\) of length \(b-a\) and \(Z\) of length \(b\). Apply the following public isometry to \(Z\).
+\begin{equation}\label{eq:opening}
+ J\ket{\zeta}_Z=2^{-a/2}\sum_{s\in\{0,1\}^a}
+      \ket{s}_C P_{G_{2b}(s)}\ket{\zeta}_D,\qquad
+ P_{(u,w)}=X^u Z^w .
+\end{equation}
+The rightmost \(X,Z\) denote Pauli matrices. This coherent seed is fresh and independent of the authentication seed. The first laboratory gets \(U,C\) and its classical fields, the second \(D\) and its classical fields. The pad from a uniform classical seed is one-time secure by private expansion followed by the uniform Pauli average, including on reference-entangled input.
+
+On classical success the decoder undoes the controlled pad on \(D\) and projects \(C\) onto the uniform superposition. Its accepting map is \(J^\dagger\). It then applies the accepting map \(E_{K'}^\dagger\) to \(U,Z\), deriving \(K'\) from the submitted vectors. Every failure is absorbing. The identities \(J^\dagger J=I\) and \(E_K^\dagger E_K=I\) prove exact recovery on extensions for every public string.
+
+Each share has exactly \(b+H\) wires, of which \(b\) are qubits. Hence
+\[
+ \frac{k}{2(b+H)}
+    =1-\frac{2H+a+2\lambda}{2(b+H)}
+    \longrightarrow 1 .
+\]
+Charging the CRS once adds \(o(k)\) bits. Indeed \(m<2c\) gives \(4mc\le 2c(2c+m)\), so by~\eqref{eq:equalheader}--\eqref{eq:equalrate}
+\begin{equation}\label{eq:crscharge}
+ \frac{S_{\rm pub}}{k}
+ \le \frac{2cH}{(2\lambda^2-1)(H+a+2\lambda)}
+ \le \frac{2c}{2\lambda^2-1}
+ \le \frac{9r}{\lambda}.
+\end{equation}
+Here \(c=8r(\lambda+1)\). The distinction between the two rates is substantial at small sizes. For \(\lambda=16\) each share has \(117{,}003{,}912{,}093{,}696\) wires, the message has \(233{,}097{,}287{,}940{,}576\) qubits and the public string has \(355{,}142{,}256{,}295{,}936\) bits. These counts give no concrete security guarantee.
+
+\subsection{Simulation and a pair of openings for each bit}\label{sec:paired}
+The simulator encodes \(\ket{0^k}\) and runs the laboratories forward with their given resource. It performs the classical tests. At the initial tag it additionally requires the original unsigned pair consisting of the verification key and the two arrays, and uses the remembered authentication key. At other tags it uses the public rule. It tests~\eqref{eq:opening} on \emph{every} classically successful call. On the first success at the original tag it discards the decoded dummy and reserves a delivery. It keeps all other successes literally, including subsequent successes at that tag. The first failure terminates the live process. Grouping by prefix length and the reserved position gives~\eqref{s1} before the external route is filled.
+
+We describe the comparisons on the real and expanded dummy sides, always including the test of the public string.
+
+\begin{enumerate}
+\item Change all \(4nh\) public matrices to binding mode at each exterior endpoint. Each transition costs a projected LWE comparison and the sampler error \(\eta_m\). In this distribution~\eqref{c6} determines each valid bit. The signature estimate~\eqref{c5} allows the extra rule on the real side. No operation on \(C,D\) uses an unrevealed signing secret. As in Section~\ref{cs4}, choose the signing key before the matrices, then switch the \(2nh\) choices selected by the initial tag back to uniform in each process. At any other tag the first differing position still fixes both returned vectors for a valid header. All these comparisons allow preprocessing on the complete public data.
+\item For each selected entry sample a pair of openings as described below. The resulting public data and common signed header are independent of \(X,Y\), and the proof circuits can coherently attach the correct opening to either local bit.
+\item Replace \(S(X,Y)\) in the initial authentication and \emph{all} remembered verifications by a single independent uniform seed. The next two sections prove this comparison. Restoring the ordinary sampling of the selected entries then costs the same statistical error as in step~2.
+\item Use~\eqref{eq:hybrid} for the independent seed, giving a uniform authentication key reused at all original-tag verifications. Other tags continue to use the actual submitted vectors. The seed being changed is needed neither for the arrays nor for the independent coherent control in~\eqref{eq:opening}.
+\end{enumerate}
+
+For step~2 sample an ordered pair \(l_0\ne l_1\) of uniform distinct binary columns. Sample \(P\) uniformly subject to \(P^\top(l_0-l_1)=e\), by solving one row with unit coefficient. Store the common value \(P^\top l_0=P^\top l_1+e\) and supply just \(l_\beta\) to the corresponding laboratory. For a fixed \(l_\beta\), let \(L(P)\) count its possible partners for a uniform matrix. The \(2^m-1\) difference vectors reduce to distinct nonzero vectors modulo two. Every two therefore have a minor of order two with odd determinant. Their images are pairwise independent uniform vectors over \(\mathbb Z_q\). In particular,
+\[
+ \mu=(2^m-1)2^{-c},\qquad
+ \E L=\mu,\qquad \operatorname{Var}L\le\mu .
+\]
+The new matrix density relative to uniform given \(l_\beta\) is \(L/\mu\). The opening itself remains uniform. Cauchy--Schwarz gives variation at most \(1/(2\sqrt\mu)\). The observed entry is a function of these data and \(\beta\). The unused alternative remains private to the proof. To sample in bounded time, draw a new second column once on equality, then use a fixed different fallback on a second equality. Coupling to the exact sampler costs at most \(2^{-2m}\). The total variation charge in either direction is at most
+\[
+ 2nh\big(1/(2\sqrt\mu)+2^{-2m}\big).
+\]
+Apply the estimate before signing and before running public preprocessing. Independence of the matrices across entries is essential here. The order of sampling also ensures that all controls for both possible local openings can be fixed before the two words are chosen.
+
+\section{A joint comparison for the opening maps}\label{sec:gramcompare}
+\subsection{Weighting a rare fiber}
+Fix a prefix length \(j\). As in~\eqref{c13}, the full test probability is
+\[
+ \Tr(\mathsf D_0\rho_{R_0})+\sum_{j=1}^T\Tr(Q_j\xi_j),\qquad
+ Q_j=\mathsf D_j-\mathsf D_{j-1}\otimes I .
+\]
+The successful prefixes \(\xi_j\) have their original weights. Rejection on the first call is included. On the all-live history one can generate the two lists before decoding. In the simulation the true input is held aside for external insertion.
+
+Fix the data of step~2 and a trial authentication seed \(v\). Prepare the authenticated input and apply~\eqref{eq:opening} before attaching the local words and openings. The state at this point is independent of \(x,y\). We may purify it mathematically, with the reference and any inaccessible purification carried untouched. Group the pending input with the first side in the expanded dummy process.
+
+Index branches by the common header list \(p\). For input \(x\) the first instrument, including its local classical checks, gives vectors \(\psi_{x,p}\) on \(A C B\). Here \(C\) denotes all \(j\) commitment registers, \(B\) is the untouched second input before attaching its word, and \(A\) includes all other first-side registers and spectators. Then
+\begin{equation}\label{eq:psi}
+ \sum_p\|\psi_{x,p}\|^2\le1,\qquad
+ \Tr_{AC}\proj{\psi_{x,p}}\preceq \rho_B ,
+\end{equation}
+where \(\rho_B\) is independent of \(x\). Summing over the successful branches gives a substate of the untouched marginal. Similarly, on input \(y\) the second instrument gives contractions
+\[
+ L_{p,y}:B\longrightarrow D F,\qquad
+ \sum_p L_{p,y}^\dagger L_{p,y}\preceq I .
+\]
+Here \(D\) is the list of openings and \(F\) contains the rest, including copies of local outcomes. A dilation of this branch is implemented by running the circuit and matching its output list to \(p\). This does not require enumerating histories.
+
+Let \(J_j=J^{\otimes j}\) and use \(Z\) for the opened list. Pull the remaining verifications and \(Q_j\) back to a Hermitian contraction \(Q_{x,p,v}\) on \(A Z\). The original key is remembered and any other key is determined by the header in the binding rows. Thus the contraction is independent of \(y\), including the private opening columns. It may couple all the opened systems and the reference. For a fixed \(p,v\) suppress the indices on the maps and write
+\[
+ \begin{aligned}
+ W_y&=(J_j^\dagger\otimes I_F)(I_C\otimes L_y),\\
+ g(x,y)&=\sum_p\langle W_y\psi_{x,p},
+           (Q_{x,p,v}\otimes I_F)W_y\psi_{x,p}\rangle .
+ \end{aligned}
+\]
+Tensor identities and permutations are implicit.
+
+The event \(x=0\) costs at most \(2/N\) in a signed comparison. Otherwise sample \(v\) uniformly, then compare a uniform \(y\) in the fiber \(S(x,y)=v\) to a uniform \(y\) in the whole field. These give the true and independent-seed laws. Set
+\[
+ \begin{aligned}
+ f_y&=R\one_{S(x,y)=v}-1,&
+ w_y&=1+f_y/2,&
+ D_w&=\operatorname{diag}_y\sqrt{w_y},\\
+ F_x&=\operatorname{diag}_y f_y,&
+ M_f&=\operatorname{diag}_y(f_y/w_y),&
+ W&=N^{-1/2}\sum_y\ket y\otimes W_y .
+ \end{aligned}
+\]
+Both \(W\) and \(W_w=D_wW\) are contractions since the \(w_y\) have mean one. Moreover \(1/2\le w_y\le R\) and \(\|M_f\|\le2\). The desired signed expectation is
+\begin{equation}\label{eq:weighted}
+ \frac1N\sum_y f_y g(x,y)
+ =\sum_p\langle W_w\psi_{x,p},
+         (Q_{x,p,v}\otimes M_f)W_w\psi_{x,p}\rangle .
+\end{equation}
+The weighted index distribution assigns probability at least \(1/2\) to the fiber before the controlled success filters. The norm of the observable stays bounded independently of its original probability.
+
+To prepare the positive amplitudes \(\sqrt{w_y/N}\) cleanly, work in the coordinates \(xy\). The first \(a\) bits equal \(v\) with probability \((R+1)/(2R)\) and each other value has probability \(1/(2R)\). The suffix is uniform. For a prefix of length \(i\le a\) its probability is \(2^{-i-1}+\one_{\text{prefix of }v}/2\). Ratios for successive prefixes specify controlled rotations. Erase their work and invert multiplication by \(x\). The probabilities have polynomial bit length and the rotations can be synthesized to exponentially small total error in polynomial time. A retained label for the choice of component in this mixture could destroy off-diagonal blocks. The clean preparation avoids this. These rotations occur only in reductions. In an efficient average over \(x\) one can sample the full field and give zero contribution at zero.
+
+\subsection{An average on efficiently prepared vectors}\label{sec:prepared}
+For the same branch define
+\[
+ \begin{aligned}
+ L&=N^{-1/2}\sum_y\ket y\otimes L_y,& L_w&=D_wL,&
+ G_w&=W_wW_w^\dagger,\\
+ B_0&=|D|^{-1}\Tr_D(LL^\dagger),&
+ B_w&=D_wB_0D_w,&
+ \widehat G_w&=I_Z\otimes B_w .
+ \end{aligned}
+\]
+Here \(|D|\) is the Hilbert dimension. The operators \(B_0,B_w\) act on the \(y,F\) registers. All six maps in the display are contractions. In particular \(L_y\) acts on the full incoming quantum register, including any second-side advice. Gate reversal acts on this register as input and needs no oracle that prepares the advice.
+
+\begin{lemma}[Comparison on a prepared state]\label{lem:prepared}
+For an efficiently prepared subnormalized vector \(\zeta\), including carried registers and the sampled controls,
+\begin{equation}\label{eq:prepared}
+ \E\|(G_w-\widehat G_w)\zeta\|^2=\operatorname{negl}(\lambda).
+\end{equation}
+The expectation includes the original branch weights. One may retain \(p\) as a measured or coherently copied direct-sum index.
+\end{lemma}
+\begin{proof}
+Contracting the identical \(C\) indices in~\eqref{eq:opening} gives the operator identity
+\begin{equation}\label{eq:gramtwirl}
+ G_w=\E_{s_1,\ldots,s_j}
+  P_{\boldsymbol s}^\dagger (L_wL_w^\dagger) P_{\boldsymbol s},
+ \qquad P_{\boldsymbol s}=\bigotimes_{i=1}^j P_{G_{2b}(s_i)} .
+\end{equation}
+Identify \(D\) with \(Z\). With independent uniform Pauli labels in place of the expanded masks, the average is exactly \(\widehat G_w\). Indeed the phases kill the off-diagonal matrix units of \(D\), and shifts average all the diagonal units.
+
+Write \(A_u=P_u^\dagger L_wL_w^\dagger P_u\) for a fixed mask list. With \(u,u'\) independent pseudorandom lists and \(t,t'\) independent uniform lists, the squared norm in~\eqref{eq:prepared} is the expectation of
+\[
+ \operatorname{Re}\langle (A_u-A_t)\zeta,(A_{u'}-A_{t'})\zeta\rangle .
+\]
+All four lists are fresh relative to the preparation of \(\zeta\). For each fixed list the conjugated contraction is a block of an efficient unitary. Prepare the weighted index, run the controlled second instrument, and flag the requested branch to implement \(L_w\). Reverse the dilation to implement its adjoint. Use fresh flags for products. In a two-branch superposition, put the two desired vectors on the success flags. The expectation of Pauli \(X\) on the controlling qubit times the common success projection is their real inner product. This uses one input and keeps the original weights, even for mixed inputs by linearity. The circuit acts as the identity on any inaccessible purifying register.
+
+Replace the masks in each of the four terms by uniform masks, using the private expansion comparison. Uniform selection of a list entry uses padded signed telescoping as in Proposition~\ref{prop:loss}. With all four lists uniform and independent, the four expected terms cancel. This proves~\eqref{eq:prepared} for the average, without an operator-norm claim or a coherent query to a challenge.
+\end{proof}
+
+\subsection{Regularizing the image}
+We need to use Lemma~\ref{lem:prepared} inside a function of the Gram operator. The following implementation detail keeps the cost polynomial. Compressing \(L_wL_w^\dagger\otimes I\) between normalized Bell vectors on \(D\) and a copy gives \(B_w\). Thus both \(G_w\) and \(\widehat G_w\) have the form \(TT^\dagger\) for an efficient contraction block \(T\). If \(T=Q'U P'\) between input and output flag subspaces of a unitary \(U\), the complement on the output subspace is
+\[
+ I-TT^\dagger=Q'U(I-P')U^\dagger Q' .
+\]
+This is a block with normalization one. Repeated products keep separate success flags.
+
+For any efficiently specified inverse polynomial \(0<\delta\le1\), put \(h_\delta(t)=t/(t+\delta)\). Singular values give
+\[
+ \|(I-h_\delta(G_w))W_w\psi\|
+ \le \sup_{\sigma\ge0}\frac{\delta\sigma}{\sigma^2+\delta}\|\psi\|
+ =\frac{\sqrt\delta}{2}\|\psi\|.
+\]
+On the resulting vector we can change \(G_w\) inside \(h_\delta\) to \(\widehat G_w\) at negligible root-mean-square cost. For a positive contraction \(H'\),
+\[
+ h_\delta(H')=I-\sum_{i\ge0}
+          \frac{\delta}{(1+\delta)^{i+1}}(I-H')^i .
+\]
+Truncating after \(\lceil 4\lambda/\delta\rceil\) terms leaves exponentially small tail. Telescope each power between the two complements. Each product on the right of the next difference applied to \(W_w\psi\) is efficiently prepared as a subnormalized state. Its squared error is governed by~\eqref{eq:prepared}. The factors on the left are contractions. For uniform reductions average these nonnegative errors over padded uniform choices of prefix, power and place in the product, using zero for unused choices. The branches \(p\) remain in direct sum. Cauchy--Schwarz then incurs only polynomial factors. This argument controls their sum over all \(j\le T\), with no selection of an exceptional history.
+
+By~\eqref{eq:psi}, both endpoint vectors have direct-sum norm at most one. As \(\|M_f\|\le2\), the resulting cost in~\eqref{eq:weighted} is at most \(2\sqrt\delta\) per prefix plus the computational error just described. The vector left to test is
+\begin{equation}\label{eq:resvector}
+ (I_Z\otimes h_\delta(B_w))D_w\Phi_{x,p},
+ \qquad \Phi_{x,p}=W\psi_{x,p}.
+\end{equation}
+In particular, no exponential factor \(R\) has multiplied a computational advantage.
+
+\section{The statistical estimate after the opening comparison}\label{sec:weighted}
+Fix \(v\) and all the outer data independent of \(x\), including both possible local openings at every selected matrix. We now work with ordinary finite-dimensional operators. Put
+\[
+ \Omega_p=\Tr_D(L\rho_B L^\dagger).
+\]
+Before the opening, \(L\) has a coherent, \emph{unweighted} index. Tracing out \(Z\) after a successful opening inserts the effect \(J_jJ_j^\dagger\preceq I\) on \(C D\). Dropping that effect, tracing out \(A C D\) and using~\eqref{eq:psi} gives
+\begin{equation}\label{eq:omegacap}
+ \begin{aligned}
+ \Tr_{AZ}\proj{\Phi_{x,p}}&\preceq\Omega_p,&
+ \sum_p\Tr\Omega_p&\le1,\\
+ 0\preceq B_0&\preceq I,& (B_0)_{yy}&\preceq I_F/N .
+ \end{aligned}
+\end{equation}
+For the first inequality one can test any positive operator on \(y,F\), including one with off-diagonal blocks. The second follows by summing the second instrument's effects. The last follows from \(L_yL_y^\dagger\preceq I\). Both \(B_0\) and \(\Omega_p\) are independent of \(x\), though each may depend on \(p,v\).
+
+\subsection{Removing the weight from the resolvent}
+Write \(H_0=h_\delta(B_0)\) and \(\epsilon_{\rm ch}=(R-1)/\sqrt{N-1}\). Let \(z_{x,p}\) be vectors whose reduced \(y,F\) states are dominated by fixed positive \(\Sigma_p\) with \(\sum_p\Tr\Sigma_p\le s_0\). For uniform nonzero \(x\),
+\begin{equation}\label{eq:char}
+ \begin{aligned}
+ \E_x\sum_p\|B_0 F_x z_{x,p}\|^2&\le\epsilon_{\rm ch}^2 s_0,\\
+ \E_x\sum_p\|H_0 F_x z_{x,p}\|^2&\le\epsilon_{\rm ch}^2 s_0/\delta .
+ \end{aligned}
+\end{equation}
+To see this, expand
+\[
+ f_y=\sum_{d\in\{0,1\}^a\setminus\{0\}}
+        (-1)^{d\cdot v}(-1)^{d\cdot\pr_a(xy)} .
+\]
+For each summand let \(U_{d,x}\) be its diagonal sign matrix on \(y\). Conjugating a fixed operator by \(U_{d,x}\) and averaging over \emph{all} \(x\) deletes off-diagonal \(y,y'\) blocks since multiplication by \(y-y'\ne0\) is bijective. In each squared norm for one character first use \(B_0^2\preceq B_0\) or \(H_0^2\preceq B_0/\delta\). Replace the reduced state by \(\Sigma_p\) in the resulting positive test. Including zero then costs at most \(N/(N-1)\). The diagonal estimate in~\eqref{eq:omegacap} gives \(s_0/(N-1)\) or \(s_0/((N-1)\delta)\) after summing over \(p\). The triangle inequality in mean square over the \(R-1\) characters gives~\eqref{eq:char}.
+
+There is still dependence on \(x\) inside \(B_w\). Move the weight past the function by similarity, setting
+\[
+ A_x=D_w^{-1}h_\delta(B_w)D_w
+    =I-\delta(B_0D_w^2+\delta I)^{-1},
+ \qquad K_0=(B_0+\delta I)^{-1}.
+\]
+Since \(D_w^2=I+F_x/2\), the ordered resolvent identity gives
+\begin{equation}\label{eq:ordered}
+ A_x-H_0=\frac{\delta}{2}
+ (B_0D_w^2+\delta I)^{-1}B_0 F_x K_0 .
+\end{equation}
+The inverse on the left of this product has norm at most \(\sqrt{2R}/\delta\) by similarity to the positive resolvent of \(B_w\). The reduced states of \(K_0\Phi_{x,p}\) are dominated by \(K_0\Omega_pK_0\), of total trace at most \(\delta^{-2}\). Applying the first inequality in~\eqref{eq:char} gives
+\[
+ \left(\E_x\sum_p\|(A_x-H_0)\Phi_{x,p}\|^2\right)^{1/2}
+ \le \frac{\sqrt{2R}}{2\delta}\epsilon_{\rm ch}.
+\]
+Because \(D_w M_fD_w=F_x\), the signed test on~\eqref{eq:resvector} is the form of \(Q_{x,p,v}\otimes F_x\) on \(A_x\Phi_{x,p}\). The bounds \(\|A_x\|\le\sqrt{2R}\) and \(\|F_x\|\le R\) show that replacing \(A_x\) by \(H_0\) in both arguments costs at most
+\[
+ \frac{R(1+\sqrt{2R})\sqrt{2R}}{2\delta}\epsilon_{\rm ch}.
+\]
+The remaining form pairs \(\Phi_{x,p}\) with \(Q_{x,p,v}H_0 F_x H_0\Phi_{x,p}\). Apply the second inequality in~\eqref{eq:char} to \(H_0\Phi_{x,p}\) with dominators \(H_0\Omega_pH_0\) and use Cauchy--Schwarz. This costs at most \(\epsilon_{\rm ch}/\sqrt\delta\). This use of Cauchy--Schwarz is valid even though the contraction on \(A Z\) can depend on \(x,p,v\), since it commutes with the operators on \(y,F\).
+
+\subsection{The complete test}
+The contribution per prefix in step~3 of Section~\ref{sec:paired}, apart from the computational error summed as in Section~\ref{sec:prepared}, is at most
+\begin{equation}\label{eq:weightedloss}
+ \frac{2}{N}+2\sqrt\delta+
+ \left(\frac{R(1+\sqrt{2R})\sqrt{2R}}{2\delta}
+                       +\frac1{\sqrt\delta}\right)
+       \frac{R-1}{\sqrt{N-1}} .
+\end{equation}
+In particular the last term is \(O(2^{3a-n/2}/\delta)\) and \(n\ge12a\). For any fixed admissible polynomial horizon and any desired inverse polynomial accuracy choose an inverse polynomial \(\delta\) so that \(2T\sqrt\delta\) is smaller than that accuracy. The resolvent reductions are still polynomial. If the summed gap exceeded an inverse polynomial infinitely often, taking the accuracy smaller by a fixed factor would contradict Lemma~\ref{lem:prepared} on that subsequence. This is a negligible-advantage conclusion under ordinary polynomial-time security. Neither the code nor the simulator uses \(\delta\) or an upper bound on the degree of \(T\).
+
+It remains to compare the two endpoints with a uniform key. Include the initial \(J\), all opening checks through the first original-tag authentication test and the earlier decoded answers in the instrument of Section~\ref{cs6}. Before that authentication test the instrument is key independent on the supplied authenticated block. Failure of an opening before reaching the test belongs to the no-test branch. Other tags use only public computations. Stack disjoint reaching histories in one contraction \(V\). The Pauli expansion and~\eqref{c16}--\eqref{c18} bound the full norm error on acceptance by \(2\,2^{-\lambda/2}\) in each process with a copy of the key retained. The two identity terms agree after routing. Later verifications act by a channel on this extended state. On no-test paths averaging the pad gives equality by~\eqref{c19}. On reaching paths the pretest marginal with the candidate traced out agrees, as does the averaged accepting marginal with the logical output traced out. Their difference gives equality on rejection, followed by erasures only. Thus~\eqref{c20} costs \(4\,2^{-\lambda/2}\) in full norm between the endpoints.
+
+There are \(4nh+2nh\) matrix transitions on each side, one real signature exception, two changes of the paired sampling law per side, and one final private expansion per side. All these losses are negligible by Sections~\ref{cs2} and~\ref{sec:finish}, using the padded-index argument for uniform reductions. Together with~\eqref{eq:weightedloss} in both processes this proves security for the complete stopped record. Proposition~\ref{prop:storage} gives the matching upper bound of one. This proves Theorem~\ref{thm:equal}.
+
+\section{Simultaneous comparison for a prescribed list}\label{sec:list}
+
+For Theorem~\ref{thm:plain}, suppose that the first return changes only \(X\), the second keeps both words, and the third changes only \(Y\). We will need the keys of the first and third pairs simultaneously, with a marker at the second position. Separate estimates for the two changed pairs would allow their joint value to disclose the original key. We therefore prove a comparison for the entire list, with the quantum submissions of one side retained.
+
+Let \(\Lambda\) be the least power of two at least \(\lambda\) such that \(\Lambda^{313}\ge T_0(\lambda)\). For this section use the local notation
+\[
+ \begin{aligned}
+ T_*&=\Lambda^{313},& L&=\Lambda^{2110},& r&=\Lambda^{418},\\
+ s&=\Lambda^{735},& h&=128T_*s,& M&=\Lambda^{1055}.
+ \end{aligned}
+\]
+In particular \(r,s,h\) denote bit lengths for this comparison. They are independent of the meanings of \(r,h\) in Section~\ref{cs2}. These powers ensure that \(s\) dominates \(T_*r\), and that the long inputs can supply enough independent polynomial evaluations for a high moment. All widths are powers of two. Use the ordered binary tower of Appendix~\ref{sec:linear} for each field, padding a seed on the right by zeros when embedding it as a coordinate vector. Words and field coefficients are read in order from the first bit.
+
+\begin{lemma}[Simultaneous list comparison]\label{lem:list}
+
+There is a single uniformly computable family of deterministic maps $F_d$ with $h$ output bits, evaluable in polynomial time, with the following property. Two commuting parties, Alice and Bob, receive independent uniform $L$-bit strings $X,Y$.
+Their prior state is independent of the two words. For any fixed list length up to $T_*$ they produce pairs $(X_j',Y_j')$ by local instruments, Alice supplying the
+left entries. In this section $d$ denotes a fixed label of at most $L$ bits.
+Each $d_j$ is an additional output of Alice of the same length.
+We pad all these labels to $L$ bits. Put
+\[
+ Z=F_d(X,Y),\qquad
+ V_j=\begin{cases}
+ \star &(d_j,X_j',Y_j')=(d,X,Y),\\
+ F_{d_j}(X_j',Y_j')&\text{otherwise}.
+ \end{cases}
+\]
+For Bob's remaining algebra $\mathcal B$, including his classical outputs and any local quantum registers, the joint state satisfies
+\begin{equation}\label{eq:list}
+ \|\omega_{ZV\mathcal B}-U_h\otimes\omega_{V\mathcal B}\|
+       \le 2^{-\Omega(r)} .
+\end{equation}
+Here $U_h$ is the uniform classical state. The norm is the full functional norm, or predual norm in a normal representation. On finite systems it is the full trace norm. The shared state may have arbitrary dimension and the instruments have no depth restriction.
+In particular the positions of all stars are available.
+
+\end{lemma}
+
+\subsection{A polynomial evaluation with side information}\label{sec:listmoment}
+We prove Lemma~\ref{lem:list} in this and the next two subsections. The following centered-moment calculation uses the method of Cheng and Wu~\cite[proof of Theorem~6.4, equations (6.5)--(6.9)]{CW}. We include the calculation for subnormalized positive functionals, since a later comparison selects a transcript before normalizing.
+
+Let \(E_{N,w,m}(W,a)\) take an \(N\)-bit source and an \(s\)-bit seed, with \(N\ge2mw\) and \(w\ge s\). Read the first \(2m\) consecutive \(w\)-bit coefficients of \(W\) and evaluate their polynomial, starting at degree zero, at the embedded seed \(a\) in \(\F_{2^w}\). For a uniform word, evaluations at any collection of at most \(2m\) distinct seeds are independent uniform field elements by Vandermonde inversion.
+
+Let the source blocks on a side algebra satisfy \(\rho_x\le 2^{d_0-N}\sigma\) with \(\sigma(1)=1\) and \(\sum_x\rho_x(1)\le1\). Call \(d_0\) a domination exponent. The full distance of the evaluated output from uniform, keeping the independent uniform seed and the original side marginal, is at most
+\begin{equation}\label{eq:moment}
+ 4m\,2^{d_0/(2m)-s/2}.
+\end{equation}
+Indeed choose arbitrary self-adjoint contractions \(B_{a,z}\) and put
+\[
+ H_x=2^{-s}\sum_a\big(B_{a,E(x,a)}-\E_z B_{a,z}\big),
+\]
+where \(z\) is uniform. The signed test is \(\sum_x\rho_x(H_x)\). H\"older on the spectral measures of \(H_x\), followed by domination on the positive powers, gives
+\[
+ \left|\sum_x\rho_x(H_x)\right|^{2m}
+ \le\sum_x\rho_x(H_x^{2m})
+ \le 2^{d_0}\,\sigma\big(\E_{x\ {\rm uniform}}H_x^{2m}\big).
+\]
+Expand in the original order of the factors. If a seed index appears once, condition on the evaluation values at all other distinct indices. The factor at that position has mean zero even with the products to its left and right fixed. Surviving words have at most \(m\) distinct indices. Assigning equality classes to \(2m\) positions and labels to the classes gives at most \((2m)^{2m}2^{sm}\) words, each of norm at most \(2^{2m}\). Multiply by \(2^{-2ms}\) and take the \(2m\)-th root to obtain~\eqref{eq:moment}.
+
+The triples \((N,w,m)\) for \(E_X,E_Y,E_Z\), respectively, are
+\[
+ (L,h,M),\qquad (L,s,M),\qquad (h,s,64T_*).
+\]
+We have \(2Mh=256\Lambda^{2103}\le L\) for \(\Lambda\ge16\) and \(2(64T_*)s=h\). The first two maps tolerate \(d_0=O(T_*rh)\) since \(T_*rh/M=128\Lambda^{724}=o(s)\). For the third, \(d_0\le2(T_*+1)s\) gives \(d_0/(128T_*)\le s/32\). All three errors are \(2^{-\Omega(s)}\).
+
+\subsection{Transferring a seed with side information}\label{sec:listtransfer}
+
+We give a few details about functionals to specify the infinite-dimensional comparison.
+The norm of a Hermitian functional is the supremum on self-adjoint contractions (take
+the real part after a scalar phase). For diagonal labels it sums over blocks.
+A state has a vector representation by completing the algebra modulo null vectors for
+$\langle a,b\rangle=\omega(a^*b)$ with left multiplication and vector $1$.
+Left multiplication by $x$ is bounded by $\|x\|$ since $x^*x\le\|x\|^2 I$.
+For a Hermitian functional of norm one a decomposition as the difference of two positive
+functionals of total mass one follows by separation.
+The convex hull of states and their negatives is weak-star compact as the image of two
+state spaces and $[0,1]$. Its support function on self-adjoint elements is the operator
+norm (vector states already suffice), so separation gives the assertion.
+For a difference of normalized states the two masses consequently equal half the norm.
+We use only these properties of the positive and negative parts.
+
+For clarity we give the state comparison behind the alternation.
+Each classical computation can be made reversible with a retained input copy.
+A send transmits a new copy and preserves all old records.
+Taking one von Neumann closure and its full commutant, the two laboratories may be enlarged
+to mutual commutants $\mathcal A,\mathcal A'$ in a vector representation, with the finite
+registers assigned to their owners. This enlargement is only for the comparisons.
+Write $\beta$ for the infimum of vector distances over common representations.
+For normalized states
+\[
+ \|\rho-\tau\|\le2\beta(\rho,\tau),\qquad
+ \beta(\rho,\tau)\le\sqrt{2\|\rho-\tau\|}.
+\]
+For the first bound expand the vector functionals.
+For the second dominate both by $\rho+(\tau-\rho)_+$, realize each decomposition of this
+functional by a direct sum, align the vectors for the sum and discard the two remainder
+vectors. Each has squared norm $\|\rho-\tau\|/2$.
+
+The alignment used here works in the given commutant with extra local workspace.
+Equal vector functionals give a cyclic intertwiner $b\xi\mapsto b\zeta$ extended by zero.
+Given a comparison pair in a second representation, the two intertwiners $V,W$ to that
+representation give a contraction $V^*W$ in the first commutant with the desired overlap.
+Unitary dilation on two copies preserves that overlap.
+This also proves the triangle inequality by alignment and permits arbitrary slack at the
+infimum. Restriction contracts the distance. For a channel, compose its unital completely positive adjoint with the common representation. The corresponding dilation uses the completion of sums of $a\otimes\xi$ with inner product $\langle a\otimes\xi,b\otimes\zeta\rangle=\langle\xi,\mathcal D^*(a^*b)\zeta\rangle$ after quotienting null vectors. Complete positivity gives positivity and unitality makes $\xi\mapsto1\otimes\xi$ isometric, proving contraction.
+For classical labels one can align in each orthogonal label block.
+
+\paragraph{The transfer rule.}
+
+We measure vector error by $\beta$ between the joint state and the uniform string tensored with the actual side marginal. If a copied string $K$ on one side has vector distance at most $e$ from uniform independent of the other
+side, it may be sent as a seed to the other side. If independent-seed extraction there
+from its source has vector error $f$ against the sender just before sending, the new string
+has vector error at most $2e+f$ against the remaining sender.
+Indeed just after sending the recipient's marginal differs by $e$ from that with an independent
+uniform seed. The latter can be purified with a fresh entangled pair.
+Align on the sender, then compute at the recipient.
+The purifying seed copy at the sender is classical in the test since the recipient keeps
+its copy. Returning to the real joint state and its marginal costs $e$ each.
+Extra sends \emph{from} the side against which uniformity holds preserve the bound by
+restriction.
+
+Sending $l$ qubits to a side raises the domination exponent of the source against it by at most $2l$.
+Cauchy--Schwarz on the $2^l$ vector components bounds a positive joint functional by $2^l$
+times its marginal tensored with unnormalized trace.
+Equivalently, if the old marginal of a block is bounded by $c\sigma$ and $D=2^l$, then the extended block is bounded by $cD^2(\sigma\otimes I_D/D)$. Transmitting out of the conditioning side only restricts its information.
+Conditioning on a transcript with copies on both sides costs at most $\log(1/\Pr[\mathrm{transcript}])$.
+These facts apply to $X$ and $Y$, which start with exponent zero against the other side.
+
+For $E_Z$, suppose the current $h$-bit string $z$ is within $e$ of uniform against Bob.
+Alice may send Bob up to $(T_*+1)s$ bits before the extraction seed returns.
+In the use below these are only prefixes. The norm and alignment estimates apply blockwise
+with the sum of squared vector distances over the blocks, by the orthogonal summands of
+a representation of a direct sum. Bob's computations on them can be postponed.
+
+For the independent-seed comparison, the ideal uniform marginal on $z$ and the old Bob
+has a nearby extension to the messages. To see this, in each $z=v$ block take as its ideal
+vector $2^{-h/2}$ times the entire state after the sends, with a new label.
+With the prefix registers still on the purifying side, align the ideal block to the actual block on the old Bob algebra. The aligning unitary preserves the old marginal but may change the messages. Restrict the aligned representatives
+to include the messages. The sum of squared vector differences is at most $e^2$ up to
+arbitrary slack. Each ideal old marginal is $2^{-h}\rho_{\rm Bob}$, so the extension has
+domination cost $2(T_*+1)s$. Applying~\eqref{eq:moment} in this ideal extension and comparing
+both joint and marginal gives $f\le2e+2^{-\Omega(s)}$.
+This avoids taking a square root of the preceding round's error.
+
+\subsection{Fingerprints and the order of the messages}\label{sec:listschedule}
+
+We use an exchange of copies to prove the marginal estimate. The actual laboratories send nothing to each other. Represent the raw words by uniform superpositions with protected local copies and retain purifications of classical outcomes on their own sides. In a commuting representation such a recording of finite outcomes uses the local column of square roots of the effects, or the given dilated instrument with its outcome copied. All subsequent computations of classical values retain their controls. A sent copy can dephase a control locally, but tracing the additional registers preserves the final diagonal blocks and their residual states.
+
+Write $x_0=\pr_r X$, $y_0=\pr_r Y$ and $y_1=Y_{r+1:r+s}$.
+Let $J_R$ denote evaluation at $R$ of a word viewed as a coefficient polynomial, starting
+at degree zero. Evaluate $X\Vert d$ and $Y$ as polynomials in $r$-bit coefficients with
+zero padding, at $R=x_0+y_0$. The advice and initial string are
+\[
+ \mathfrak a=(x_0,y_0,J_R(X\Vert d),J_R(Y)), \qquad z=E_X(X,y_1).
+\]
+For $P=\pr_s z$ and $A=E_Y(Y,P)$ the short round returns $E_X(X,A)$.
+The long round computes $C_0=E_Z(z,A)$, $B_0=E_Y(Y,C_0)$ and returns $E_X(X,B_0)$.
+For each advice bit in order run short then long for zero, long then short for one.
+Read each of the four advice fields from first bit to last. The row after the resulting $8r$ rounds is $F_d(X,Y)$. Every primed computation follows this same rule using its own advice. This defines a deterministic uniform polynomial-time algorithm by the field construction and the displayed widths.
+
+\paragraph{The first transcript.}
+Equal advice forces equal prefixes. By no signalling, $R$ is uniform given $(X,(X_j',d_j)_j)$
+and separately given $(Y,(Y_j')_j)$. For a changed Alice word or label the difference polynomial for $X\Vert d$ is nonzero, and for a changed Bob word the difference polynomial for $Y$ is nonzero. If the two advices agree they are evaluated at the same point. The root bound \emph{before} conditioning on prefix
+equality shows that substituting advice equality for actual equality fails with probability
+at most $2T_*\lceil 2L/r\rceil2^{-r}$.
+
+First exchange all prefixes and evaluations needed for the advices, using at most $b_0=4(T_*+1)r$
+bits. Discard transcripts of probability below $2^{-2b_0}$, of total mass at most $2^{-b_0}$.
+Then Bob sends $y_1$ and all $y'_{1j}$. The initial unprimed string has vector error $2^{-\Omega(s)}$
+against Bob on each retained transcript. In fact fixing incoming transcript values makes
+the two local filters commute. Each uses only local labels and the fixed incoming constants. Alice's filtered functional at each $x$ is dominated by
+$2^{-L}$ times the original Bob state. Apply~\eqref{eq:moment} before Bob's filter with
+independent $y_1$. For each $y_1$ Bob can generate the remaining uniform bits coherently,
+run his prescribed filter and copy the primed seeds.
+Alice's retained copy of $y_1$ removes off-diagonal seed terms on Bob's side.
+This is a trace-nonincreasing operation on the seeded comparison.
+In the ideal comparison the uniform output is unaffected by the filter, and the residual marginal is the filtered real marginal. Normalization costs at most $2^{2b_0}$ before converting to vector distance. Since $b_0=O(\Lambda^{731})=o(s)$ the claimed error follows. This order avoids assuming that $y_1$ remains an independent seed after fixing the transcript.
+
+\paragraph{Interleaving the primed paths.}
+The following schedule describes the extra sends for each primed path.
+At every ordinary receive the next unprimed value is computed immediately.
+An ordinary short round sends $P,A$, and a long one sends $P,A,C_0,B_0$. Alice sends $P,C_0$ and Bob sends $A,B_0$. Thus after $P$ the new value $A$ is uniform up to the transfer error against Alice. After $A$ the next value is protected against Bob. For a long round it is $C_0$, then $B_0$ is protected against Alice, then the next row against Bob. Each extra send below leaves the side against which the current value is protected.
+
+\begin{itemize}
+\item At equal bits before the first difference each ordinary send is followed by its primed counterpart.
+\item For short-long against long-short, send the whole incoming $z'$ after $P$.
+Bob can compute the last response of that primed long round from $z'$ and $Y'$ alone. He sends it after $A$, allowing Alice to compute the intermediate primed row.
+In the next round the order is $P,P',A,A',C_0,z'_{\rm next},B_0$.
+Here the new primed short output goes to Bob after he computes $B_0$.
+\item For long-short against short-long the first round has order $P,P',A,A',C_0,z'_{\rm mid},B_0$.
+Bob computes the last primed long response from $z'_{\rm mid},Y'$ and sends it after $B_0$.
+Alice can now form $z'_{\rm next}$ from $X'$ and that last response. The second round has order $P,z'_{\rm next},A$.
+\item After the first differing bit Bob holds the completed primed string.
+He sends the next primed round's last response before the ordinary round.
+Alice sends the resulting primed string just before Bob sends the last ordinary response,
+after he has computed it.
+\end{itemize}
+
+For a list, concatenate the extra sends in each gap in the displayed orders, putting end-of-round
+sends before start-of-round sends. Within a gap they all leave the side against which
+the current unprimed value is uniform. The only Alice-to-Bob messages before the seed
+return in an unprimed long round are $P$ and at most $T_*$ primed prefixes.
+No path needs a response from another primed path.
+Thus the short-source comparison in Section~\ref{sec:listtransfer} applies with exactly the
+indicated leakage. The total communication is $O(T_*rh)$, so~\eqref{eq:moment} applies
+to the two long sources throughout. A path identical throughout needs no final disclosure.
+
+To make the error iteration explicit, let \(e\) bound the incoming row's vector error. With a common \(f=2^{-\Omega(s)}\) for the three fresh-seed errors, \(A\) has error at most \(2e+f\). A short round therefore ends with error at most \(4e+3f\). In a long round the comparison for \(E_Z\) costs at most \(2e+f\) for an independent seed, hence at most \(2(2e+f)+2e+f\) for \(C_0\). Two further transfers bound the new row's error by \(24e+15f\). Grouping the extra sends introduces no dependence on the number of paths into these coefficients. Iterating over \(8r\) rounds still gives \(2^{-\Omega(s)}\) because \(r=o(s)\).
+
+Bob now has every required nonstar value and knows the star positions from the advice comparisons. Restrict to the claimed registers and convert vector error to full norm. The discarded transcript mass and fingerprint collision probability are each charged on the joint and uniform sides. Their total cost is at most
+\[
+ 2\big(2^{-b_0}+2T_*\lceil 2L/r\rceil 2^{-r}\big).
+\]
+This proves~\eqref{eq:list}. In particular only the \(Y\) side and the marked values survive. Keeping both raw words would make the honest output deterministic given the retained information.\hfill\(\square\)
+
+\section{Two shares for a prescribed horizon bound}\label{sec:plaincode}
+
+Return to the authentication parameters \(a=(4\lambda+3)h\), \(h=8\lambda\lceil\log\lambda\rceil\). Write \(r_*,s_*,h_*,m_*\) for the local quantities \(r,s,h,M\) of Section~\ref{sec:list}. In particular
+\[
+ r_*=\Lambda^{418},\quad s_*=\Lambda^{735},\quad
+ h_*=128T_*s_*,\quad m_*=\Lambda^{1055}.
+\]
+Use the fixed \(L\)-bit zero label for the initial pair and every returned pair. Write \(F=F_{0^L}\), \(Z_*=F(X,Y)\). Then \(V_j=\star\) precisely when \((X'_j,Y'_j)=(X,Y)\), and otherwise \(V_j=F(X'_j,Y'_j)\). For any list of length at most \(T_*\), the finite spatial case of Lemma~\ref{lem:list} gives
+\begin{equation}\label{eq:literal}
+ \tn{\rho_{Z_*V\mathcal B}-\tau_{h_*}\otimes\rho_{V\mathcal B}}
+       \le 2^{-\Omega(r_*)}.
+\end{equation}
+In particular \(\mathcal B\) can include every quantum submission of the second laboratory and a carried reference. We allow arbitrary finite prior entanglement independent of the words in this estimate.
+
+\subsection{Encoding and the route}
+Take \(X,Y\) independent uniform \(L\)-bit words and set \(k=\lambda(2L+2\lambda)\). With \(\ell\) as in Section~\ref{sec:equalcode} the only stored systems are
+\begin{equation}\label{eq:plaincode}
+ X,\qquad \big(Y,E_{G_\ell(\pr_a F(X,Y))}M\big).
+\end{equation}
+The decoder measures the words, computes the key from the actual pair, and verifies the quantum submission. It stores no initial word. The isometry identity gives perfect correctness. The simulator issues the dummy encoding and reserves its route at the first success with an unchanged word pair. It discards that decoded dummy and keeps every other successful answer literally. This includes changed pairs with the same numerical seed. A repeated unchanged pair uses the same key. Both procedures stop at the first rejection.
+
+The stored lengths sum to \(2L+k+2\lambda\), giving rate \(\lambda/(\lambda+1)\). For equal lengths append fixed zeros to the first share and trace those wires out on return. The first laboratory can append and discard them locally in a reduction to the unpadded experiment. They count fully in the rate \(k/[2(L+k+2\lambda)]\).
+
+\subsection{A statistical sum over trial seeds}
+In each process remember the initial seed on unchanged pairs. For a fixed \(v\in\{0,1\}^a\) use that trial seed at issuance and at every starred verification. The authenticated input with its reference, or the dummy and the pending message, can now be placed on the \(Y\) side before running either instrument. At this fixed \(v\) they are independent of \(X,Y\). The laboratories generate lists on the all-live history. The stopped procedure, including the final test, is one effect \(D_v\) on \(V\mathcal B\). The first laboratory's submitted word is measured, and all its influence on the remaining test is recorded in \(V\). At a nonstar, the first \(a\) bits of \(V_j\) supply the literal seed. At a star use \(v\) and, in the dummy process, the first-success routing rule. These prescriptions also cover repeated keys and discard all slots after the first rejection.
+
+Let \(\rho^v\) be the input of that test with the honest label also recorded. The signed change from the actual to an independent seed is
+\[
+ \sum_v\Tr\!\left[
+    \big(\one_{\pr_a Z_*=v}\otimes D_v\big)
+    \big(\rho^v_{Z_*V\mathcal B}
+        -\tau_{h_*}\otimes\rho^v_{V\mathcal B}\big)
+ \right].
+\]
+The first term selects the true seed for each word pair. The second samples an independent one. Equation~\eqref{eq:literal} bounds the absolute change by \(2^a2^{-\Omega(r_*)}\), negligible since \(a=o(r_*)\). Only the statistical estimate pays for the sum over \(v\). No efficient reduction guesses a seed.
+
+Apply~\eqref{eq:hybrid} once on each side, using the independent seed for the initial expansion and all starred verifications. At the resulting uniform-key endpoint all changed-pair operations are public computations on the returned words. The first unchanged verification is therefore the first test in Section~\ref{cs6}. The argument there, including equality of the rejecting marginals and retention of the key on success, applies to the full record. The loss at this step is at most \(2\,2^{-\lambda/2}\) in test probability. This proves Theorem~\ref{thm:plain}. Since \(\Lambda\) depends on \(T_0\), the construction provides no single polynomial length bound uniform in the degree of \(T_0\).
+
+\section{What would suffice for one family without setup?}\label{sec:allplain}
+
+We give a sufficient condition involving a single classical acceptance event. Its attraction is that it does not disclose all the changed keys. Its difficulty can be expressed already in terms of unions of rectangles. The condition below is \emph{unproved} for arbitrary polynomial horizons on one family of word lengths.
+
+\subsection{A public value with a unique seed}
+Keep \(m,q,h,c,a,e\) from Section~\ref{sec:equalcode}, and put \(p_m=m(2r+2)+2\lambda\) with \(r=\lceil\log\lambda\rceil\). For an \(a\)-bit seed \(s\) use a coin string \(u\) of length
+\[
+ d_u=mh+h+p_m+am .
+\]
+In order, its fields give a uniform-format \(m\)-by-\(\lambda\) matrix \(A\), a \(\lambda\)-entry vector \(t\) over \(\mathbb Z_q\), the sampling coins for \(e_*=\operatorname{Samp}(m,p_m)\), and \(a\) binary \(m\)-columns \(l_i\). Define the deterministic public value
+\begin{equation}\label{eq:bindingvalue}
+ P=[A\mid At+e_*],\qquad
+ C(s,u)=\big(P,(P^\top l_i+s_i e)_{i=1}^a\big).
+\end{equation}
+It has \(c(m+a)\) bits. The decoder will derive both arguments from returned words.
+
+Each value in the image determines a unique \(s\). Take \(t\) from any one preimage. The bound \(mB<q/4\) in Section~\ref{cs2} allows rounding with this \(t\) for every other valid opening to the same matrix. There can be several coin strings. For independent uniform private \(u\), the public value computationally hides \(s\), even when an efficiently sampled \(s\) is retained by the test. Switch the last column of \(P\) to uniform by~\eqref{c2} and the sampler bound. At a uniform matrix the mean variation for one column is at most \(2^{-2\lambda-1}\) by~\eqref{c7}. Conditional on the matrix, the columns use independent coins. Sum the variation costs, shift by the specified bits, and undo the changes for \(0^a\). This argument reveals \(u\) only through the public value.
+
+\subsection{The missing estimate}\label{sec:missing}
+Set \(d=a+d_u\). Seek a single efficient map family \(F(X,Y)\) with \(d\) output bits on independent uniform words of fixed polynomial lengths \(n_X,n_Y\). Parse \(v=(s,u)\) and set \(c_v=C(s,u)\), writing \(C(F)\) for the same parsing. For each fixed \(v\) allow two local instruments, possibly depending on \(v\), with arbitrary finite prior entanglement independent of \(X,Y\). Their outputs are the classical lists \(X'_i\) and \((Y'_i,c_i)\), respectively. The second instrument also supplies a bit \(b'\) which may depend on its entire local list. Put
+\begin{equation}\label{eq:plainJ}
+ J_j(v)=\prod_{i=1}^j
+ \begin{cases}
+  \one_{c_i=c_v}, &(X'_i,Y'_i)=(X,Y),\\
+  \one_{c_i=C(F(X'_i,Y'_i))}, &\text{otherwise}.
+ \end{cases}
+\end{equation}
+The sufficient hypothesis is that for every polynomial \(T\) there is a negligible \(\epsilon_T\) such that uniformly in \(j\le T\), \(v\) and these instruments,
+\begin{equation}\label{eq:target}
+ \left|\E\left[(\one_{F(X,Y)=v}-2^{-d})\,b' J_j(v)\right]\right|
+ \le 2^{-d}\epsilon_T .
+\end{equation}
+No communication or normalization on success is allowed. For the coding implication it would also suffice for the sum over \(v\) of the separate suprema on the left to be negligible. We state the uniform form to make the per-fiber requirement transparent.
+
+\begin{proposition}[A sufficient comparison]\label{prop:plaincondition}
+Under~\eqref{c2}, a single family satisfying~\eqref{eq:target} for all polynomial horizons gives a two-share code without setup of limiting aggregate rate one for that same order of quantifiers.
+\end{proposition}
+\begin{proof}
+Use \(v=F(X,Y)\) at issuance and store
+\[
+ X,\qquad (Y,c_v,E_{G_\ell(s)}M).
+\]
+On each live call the decoder checks the public value against~\eqref{eq:bindingvalue} on the returned pair, then authenticates with the seed from that pair. This gives perfect recovery. A forward dummy simulator reserves the first success with the original \emph{public value} for delivery. It keeps every other success literally. Public-value equality is visible on the second side and fixes the key. Equality of the two raw words would require both lists.
+
+First replace \(v\) by an independent uniform word in the header, initial encryption and every unchanged-pair verification in both processes. Keep the literal rule for changed pairs. For a fixed trial \(v\), classical success through prefix \(j\) is exactly \(J_j(v)=1\). Given the second-side list, the seed at each successful position is uniquely determined by \(c_i\), including on unchanged pairs. Extend this rule arbitrarily off the image. The route for a successful prefix is also determined by that list and \(c_v\).
+
+Pull the remaining signed prefix test of~\eqref{c13} back to the second side, carrying the entire quantum input, reference and any pending message there for this calculation. The positive and negative parts of the resulting Hermitian contraction are effects. Each can be measured locally to produce a bit \(b'\) without losing the classical labels. The inverse extracting a seed from \(c_i\) may be expensive. It is used only for this statistical estimate with unbounded instruments. Applying~\eqref{eq:target} to the two bits and summing over \(v\) and the prefixes gives cost at most \(2T\epsilon_T\) per process. Subsequent experiments are efficient since the decoder has both actual words and the simulator knows the initial seed.
+
+At the independent endpoint the probability that a changed pair has \(C(F(X'_i,Y'_i))=c_v\) anywhere in the polynomial list is negligible. Indeed run the actual efficient instruments on the all-live history. Test that this equality holds for some changed pair and that the first field of that pair's \(F\)-value equals \(s\). Uniqueness of the seed makes the second check redundant here. The test knows \(s\) and can issue its ciphertext. It uses \(u\) only through \(c_v\). Replace the header by \(C(0^a,u)\) by hiding. Both checks together now require \(s=0^a\), of probability \(2^{-a}\). This proves the assertion before changing the rule of the experiment.
+
+Abort after the classical checks on a changed pair carrying the original public value. This costs the preceding negligible probability. Keep the abort rule and change the initial value to \(C(0^a,u)\) in both processes by hiding. On unchanged pairs still require the initial public value and use the remembered authentication key. These distinctions are internal to the comparison. The public decoder needs no memory of the original pair. Every other surviving return uses public computations on submitted fields. The initial seed is now used only for encryption and remembered verification. Apply~\eqref{eq:hybrid} and Section~\ref{cs6}. With
+\[
+ k=\lambda\big(n_X+n_Y+c(m+a)+2\lambda\big)
+\]
+the rate is \(\lambda/(\lambda+1)\), as claimed.
+\end{proof}
+
+For every prescribed bound the first \(d\) bits of the map in Section~\ref{sec:list} give~\eqref{eq:target}. For fixed \(v\), every factor of~\eqref{eq:plainJ} is computable from the marked list and second-side data. Equation~\eqref{eq:literal} costs \(2^{-\Omega(r_*)}\) for one indicator, and \(d=o(r_*)\) absorbs the factor \(2^d\). This construction makes the word length depend on the list bound. The open step is uniformity over all polynomial lists on the \emph{same} lengths.
+
+\subsection{Rectangle unions and Arthur--Merlin communication}\label{sec:rectunion}
+
+The following necessary consequence explains why replacing a polynomial list by a single bit still leaves a substantial problem. A rectangle is a set \(A\times B\) of input pairs. For fixed \(v\) write
+\[
+ \Delta_v(f)=\E[(\one_{F=v}-2^{-d})f(X,Y)],
+ \qquad g(x,y)=C(F(x,y)).
+\]
+Here the instruments in~\eqref{eq:target} need only be classical for the argument.
+
+\begin{proposition}[A necessary rectangle estimate]\label{prop:am}
+If~\eqref{eq:target} holds for all polynomial horizons, then for every polynomial \(t\), uniformly over \(v\) and unions \(U\) of at most \(t\) rectangles,
+\begin{equation}\label{eq:unions}
+ |\Delta_v(\one_U)|\le 2^{-d}\operatorname{negl}_t(\lambda).
+\end{equation}
+Equivalently, this rectangle estimate holds for the acceptance probabilities of all public-coin Arthur--Merlin communication tests of cost \(O(\log\lambda)\), with the witness length included in the cost. In particular the first bit of \(F\) has no such bounded-error protocol.
+\end{proposition}
+\begin{proof}
+Sending the unchanged pair and \(c_v\) with \(b'=1\) gives \(|\Delta_v(1)|\le2^{-d}\epsilon_1\). In particular every \(v\) occurs eventually and \(n_X+n_Y\ge d\). For a fixed \(v\), the event \(g=c_v\) has probability at most \((1+\epsilon_1)2^{-a}\), since \(g\) determines the first \(a\) seed bits. On \(F=v\) the event is certain. Therefore
+\begin{equation}\label{eq:glarge}
+ \Delta_v(\one_{g=c_v})\ge
+ 2^{-d}\big(1-\epsilon_1-(1+\epsilon_1)2^{-a}\big).
+\end{equation}
+
+We first record an exception for constant output alphabets. Suppose each test position selects its output pair from a fixed set of at most four pairs. Replacing the unchanged-pair clause in~\eqref{eq:plainJ} by the ordinary comparison to \(g(X'_i,Y'_i)\) makes no difference on \(F=v\). Elsewhere the weight is \(2^{-d}\), and the two tests can differ only if the original pair belongs to one of the fixed sets. Hence the change of \(\Delta_v\) is at most \(2^{-d}4j\,2^{-n_X-n_Y}\). This remains true for fixed public coins and after averaging over them.
+
+We claim that two rows \(x_0,x_1\) of \(g\) agree at some column \(y_0\) and differ at another \(y_1\). Otherwise, any two rows are identical or disagree at every column. If all rows are identical, the second side can output \(\one_{g=c_v}\) locally while the pair is unchanged, contradicting~\eqref{eq:glarge}. In the remaining case quotient the rows by equality. At each \(y\) there is at most one class taking the value \(c_v\). Give that class the name \(r(y)\), using an extra dummy class if there is none. Write \(r_x\) for the class of \(x\). Assign independent fair colors to the classes including the dummy. Fix two representative rows from distinct classes and one fixed column. Alice returns the representative indexed by the color of \(r_x\). Bob returns the fixed column and the entry there of the representative indexed by the color of \(r(y)\). With \(b'=1\), the ordinary comparison succeeds with mean
+\[
+ \tfrac12(1+\one_{r_x=r(y)})=\tfrac12(1+\one_{g=c_v}).
+\]
+The exception estimate and~\eqref{eq:target} bound the correlation of this mean, and the constant term is already bounded. This contradicts~\eqref{eq:glarge}. The argument uses only mixtures of deterministic local tables and needs no efficient generation of the coloring.
+
+For \(U=\bigcup_{i\le t}A_i\times B_i\), select row \(x_{\one_{X\in A_i}}\) and column \(y_{\one_{Y\in B_i}}\) at position \(i\). Bob supplies the entry of row \(x_0\) at that column. The ordinary comparison fails exactly on \(A_i\times B_i\). The product thus tests the complement of the union. Use the exception estimate,~\eqref{eq:target} and the bound on \(\Delta_v(1)\) to obtain~\eqref{eq:unions}.
+
+Finally fix the public coins of an Arthur--Merlin test. Merlin sees the coins and both inputs, and chooses a witness to maximize acceptance. For a fixed witness each accepting deterministic transcript specifies a rectangle by the local consistency conditions. With witness and communication cost at most \(c_0\) there are at most \(2^{O(c_0)}\) such rectangles in total. Taking their union and then averaging over the coins proves one direction of the equivalence. Conversely Merlin can name one of \(t\) rectangles with \(\lceil\log t\rceil\) bits and the parties can check membership with constant additional communication. This characterizes the rectangle requirement alone. It does not characterize arbitrary entangled instruments.
+
+For a test with acceptance function \(f\) deciding the first bit with error at most \(1/3\), the signed sum of \(\Delta_v(f)\) with sign \(2v_1-1\) is negligible by~\eqref{eq:unions}. The uniform terms cancel. The remaining expectation is at least \(1/6-o(1)\) because the first bit is nearly balanced. This contradiction proves the last assertion.
+\end{proof}
+
+The communication consequence is a necessary condition on this particular sufficient estimate. It supplies neither a converse for arbitrary two-share codes nor a proof of~\eqref{eq:target}.
+
+\clearpage
+
+\section{Rates and remaining questions}\label{sec:open}
+All four computational theorems concern the same ordered observation. On the first successful verification under the original key the comparison retains the key. On rejection the proof can forget it. The two public constructions identify a changed-tag key by a binding row. With three shares the third return supplies the label on a match, and a prefix comparison reduces the problem to one selected position. With two shares and no setup we disclose all the changed labels at once and pay for the length of the list.
+
+\subsection{What is still open without setup?}
+Theorem~\ref{thm:plain} settles achievability for every fixed horizon and every prescribed polynomial bound. Whether one two-share family can cover all polynomial horizons under~\eqref{c2} without setup remains open. Section~\ref{sec:allplain} identifies one sufficient estimate and a necessary communication consequence of that estimate. A decoder that gave the laboratories their answers, made their private memories visible to the observer or allowed a reset would require a separate analysis.
 
 Theorem~5 of Dachman-Soled and Kulkarni~\cite{DSK} concerns a black-box reduction for one classical bit to a falsifiable assumption. In their Definitions~1--4 and~6--7 a central algorithm can issue local functions on the original words. It can learn a special equality symbol or a whole valid changed codeword. Here the observer gets a decoded system, and the laboratories learn only liveness. On a fixed input \(\ket0\) with trivial reference a literal \(\ket0\) and delivery give the same one-slot density operator. No channel on this observation can recover the private route in general. Moreover the route and equality of a submitted codeword have distinct definitions. Restricting the input to a classical basis therefore does not supply that oracle. A quantum reduction would also need to specify access to a stateful instrument, distinguishing a forward execution from reset, purification or inverse access. A restriction on a class of reductions alone would not prove that every code needs setup.
 
-\subsection{Is one half an upper bound for two equal quantum shares?}
-For two equal shares both allowed to carry quantum information, is the optimal computational rate exactly \(1/2\), even with a public CRS? The construction of Theorem~\ref{thm:comp} gives the lower bound by using one share classically. We have no matching upper bound, even for the narrower question with binary-linear classical processing and Clifford encoding circuits. The statistical argument uses tests unrestricted in complexity.
+\subsection{Why equal quantum shares can exceed one half}
+Theorem~\ref{thm:equal} gives a conditional counterexample to the half-rate conjecture for equal unrestricted quantum shares with a fresh public CRS. The argument uses reversible evaluation of the private expansion inside a coherent pad. It leaves open the best rate at equal quantum lengths without setup and the effect of restricting the encoding gates. The following dimension bound explains exactly where the half-rate restriction for CQ storage comes from.
 
 \begin{proposition}[Quantum storage required by correctness]\label{prop:storage}
 For exact recovery on extensions, if all nonclassical storage together has dimension \(D\), then \(D\ge 2^k\). In particular, if only one of \(r\) equal shares carries qubits, the rate is at most \(1/r\).
@@ -1734,13 +2696,40 @@ For exact recovery on extensions, if all nonclassical storage together has dimen
 Encode half of a maximally entangled state of rank \(2^k\). For each value of the classical storage, decompose the remaining reference--storage block into pure vectors. Each has Schmidt rank at most \(D\). Attaching the classical label and applying a decoder Kraus operator act on the storage side and preserve this upper bound. The output is a sum of the resulting positive rank-one terms. Exact recovery makes its support the line of the original maximally entangled vector, so each nonzero term must have Schmidt rank \(2^k\). For equal length \(b\) and one quantum share this gives \(k\le b\) and hence \(k/(rb)\le1/r\).
 \end{proof}
 
-For two quantum shares the same proof gives only \(k\le\log D_A+\log D_B\). For the three-share allocation \((b,b/2,b/2)\), the single quantum share gives the stronger bound \(k\le b\), so the limit \(1/2\) is sharp for that allocation. The unpadded computational constructions use only \(2\lambda\) qubits beyond the payload and approach rate one as the payload grows. A bound on honest quantum storage is distinct from a bound on the laboratories' prior entanglement. Neither computational construction needs the latter as a numerical input.
+For two quantum shares the same proof gives only \(k\le\log D_A+\log D_B\). For the three-share allocation \((b,b/2,b/2)\), the single quantum share gives the stronger bound \(k\le b\), so the limit \(1/2\) is sharp for that allocation. Along the payload sequences in Theorems~\ref{thm:comp}
+and~\ref{thm:three}, the respective base allocations use \(k+2\lambda\)
+qubits and have aggregate rate tending to one.  In Part~II this
+limit requires \(H+\lambda=o(k)\), since the rate is
+\(k/(k+2H+2\lambda)\).  The base allocation in Part~III
+already counts the checked \(m-n-s\) zeros at the third site.
+For \(c'=2,3\) the padded rate deficit from \(1/c'\) is exactly
+\((n+2\lambda)/(c'b)\).  The bound on honest quantum storage
+does not bound prior entanglement.  Computational security uses
+the active-register and advice conventions of
+Section~\ref{sub:criteria}.
+
+\paragraph{Error scales.}
+For each permitted polynomial horizon, in each of~\eqref{eq:loss}
+and~\eqref{eq:three-loss} the terms other than computational advantages sum to
+\(2^{1-\lambda/2}+O(\operatorname{poly}(\lambda)2^{-2\lambda})\).
+Along the stated rate families the respective storage orders are
+\(\Theta(\lambda^4\log^3\lambda)\) and \(\Theta(\lambda^{189})\).
+Thus even the displayed authentication allowance is a stretched
+exponential in storage.  The full conclusion under \eqref{c2}
+is negligible advantage, with no specified exponent.
+The statistical capacity theorem uses vanishing full diamond error.
+We claim no optimum error exponent for these statements.
+
+The allocation in Theorem~\ref{thm:plain} also uses exactly \(k+2\lambda\) qubits. In Theorem~\ref{thm:equal} there are \(2b=k+a+2\lambda\) qubits, with \(a\) more for the coherent seed. Here the computational comparison in Section~\ref{sec:prepared} is made separately at each inverse polynomial precision. The full security statement is again negligible advantage. The uniform statistical family of Section~\ref{sec:uniform} has a vanishing inverse-logarithmic error bound.
 
 \section{What the finite calculations check}\label{scope}
 The companion program uses integers and rational numbers. The tests isolate several identities in the proofs. The capacity statements, the uniform estimates over laboratory strategies and the computational reductions are analytic. The program makes no test of the LWE assumption.
 
+\paragraph{Uniform parameters.}
+The program checks the dyadic rule for \(g\) on both sides of eleven jump points. It tests the depth, the logarithm of the reciprocal survival fraction and the cutoff inequalities for twelve pairs of symbolic sizes and horizons, working with \(\log n\) as an integer. These checks do not build the large trees or prove the asymptotic estimates of Section~\ref{sec:uniform}.
+
 \paragraph{Statistical examples.}
-For \(T=1,2,3\) and \(d_M=2,3\) the program forms Bell Gram row sums with erasures and positive channel matrices attaining the marginal scores. It checks the reference marginal, delayed delivery and dephasing. For the introductory Pauli example it groups the two key bits into one four-dimensional classical register and places it before the encrypted qubit. It checks both marginals and joint Bell recovery in this ordering. On a separate repetition isometry it checks that rejection absorbs a later valid submission. It checks the inverse of the twirled subchannel on each of the four qubit matrix units \emph{one slot at a time}. Tensor inversion in Section~\ref{ss3-2} follows by factorization.
+For \(T=1,2,3\) and \(d_M=2,3\) the program forms Bell Gram row sums with erasures and positive channel matrices attaining the marginal scores. It checks the reference marginal, delayed delivery and dephasing. On a separate repetition isometry it checks that rejection absorbs a later valid submission. It checks the inverse of the twirled subchannel on each of the four qubit matrix units \emph{one slot at a time}. Tensor inversion in Section~\ref{ss3-2} follows by factorization.
 
 The Pauli history example checks the change to qubit matrix units, including off-diagonal ones, at equal gauge indices. Unequal gauge indices vanish under partial trace and are skipped. Spectator labels repeat the same coefficient. The asymmetric example evaluates a special twirl and tests a projector onto the span of the rows of one signed amplitude. The minimizing spectral projection in \eqref{s16} and the general density bound are proved analytically. A separate example checks the increase from \(1/2\) to \(18/25\) after a second cut. The storage calculation minimizes over a finite lattice at \(k=6\) subject to \eqref{s3} and \eqref{s5}. It assumes those inequalities.
 
@@ -1761,8 +2750,15 @@ For four rational ensembles on a four-dimensional joint memory, a binary tree of
 
 Eleven parameter choices test the bit counts, entropy margins, storage allocations and representative horizon powers. The grid tests concern capacity, the grid-count bound and the numerical overlap budget \(8(\lceil D/8\rceil-1)<D\) for \(1\le D\le4096\). The polynomial graphs and their intersection bound are treated analytically. For nine toy weights and three coordinates, the program checks all \(2{,}048\) coins individually against cumulative endpoints and compares all \(729\) output counts with the exact interval counts. It also checks \(512\) matrix and Pauli combinations, pad character orthogonality, a selected contraction with two environment components on logical matrix units, and the stopping identity on a two-slot Bell example. These calculations do not implement the full alternating extraction or quantify over instruments, dimensions or horizons.
 
+\paragraph{Two quantum shares and prescribed horizons.}
+For scalar matrices modulo four and eight the program enumerates partner counts, their first two moments and a variation bound. A separate scalar example checks rounding. It verifies fiber counts and character orthogonality over the fields of orders four, eight and sixteen. On one and two qubits the uniform opening is an isometry and its compression acts by the Pauli average on matrix units with a spectator. A second, nonuniform four-mask example tests the independent-pair expansion of the squared deviation. The calculation tests coherent domination in~\eqref{eq:omegacap} for both mask laws. It checks the ordered identity~\eqref{eq:ordered} and a regularization bound for the uniform law in 24 noncommuting cases, with two branches, three nonzero words, two fibers and two rational regularizers.
+
+A two-slot calculation tests stopping. A four-entry list checks the signed trial-seed identity on a toy map. Over \(\F_4\) the program checks that the 256 polynomials of degree at most three give distinct evaluation tuples and that all 216 fourth-moment words with a singleton index cancel for a noncommuting centered example. It enumerates 81 two-by-two tables on three labels, including 36,864 two-rectangle membership tests for the mixed tables. On a four-by-four table the program checks the signed unchanged-pair correction in 2,500 cases using two selected rows and columns. The general bound and the communication implication are analytic.
+
+At eleven security parameters the program checks~\eqref{eq:equalheader}--\eqref{eq:crscharge}, reporting the exact public-to-message ratio and rate with setup charged once. At 44 choices of parameter and prescribed bound it checks the list widths, selected exponent margins and both rates in Theorem~\ref{thm:plain}. It does not implement the full list map or prove the all-horizons hypothesis~\eqref{eq:target}.
+
 \section*{Author contributions and use of AI}
-Qian Peng and Peiwei Wu conceived the research program, formulated the theoretical framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+Qian Peng and Peiwei Wu conceived the research program, shaped the framework and proof strategy, and take responsibility for the content of the paper. An AI assistant (Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
 
 \clearpage
 \appendix
@@ -2353,7 +3349,7 @@ Rate 1/5 non-malleable codes against entangled split-state tampering.
 \bibitem{Listing}
 Naresh Goud Boddu, Kaushik Chakraborty, Charles Lim and Marco Pistoia.
 Rate-1 Computational Split-State Non-malleable Codes Against Quantum Adversaries.
-Manuscript listed on \href{https://nareshgoud274.github.io/}{Boddu's publications page}, under Preprints and manuscripts.
+Manuscript listed on Naresh Goud Boddu's home page, Publications, Preprints \& manuscripts, entry~12 (accessed December 31, 2026).
 
 \bibitem{BGJR}
 Naresh Goud Boddu, Vipul Goyal, Rahul Jain and Jo\~ao Ribeiro.
@@ -2399,6 +3395,11 @@ Rate-optimizing compilers for continuously non-malleable codes.
 \emph{ACNS 2019}, LNCS \textbf{11464}, 3--23 (2019).
 \href{https://doi.org/10.1007/978-3-030-21568-2_1}{doi:10.1007/978-3-030-21568-2\_1}. \eprint{2019/055}.
 
+\bibitem{CW}
+Kuan Cheng and Ruiyang Wu.
+Matrix samplers and quantum-proof extractors: Their correspondence and almost-optimal constructions.
+\arx{2610.37122v2} (2026).
+
 \bibitem{DSK}
 Dana Dachman-Soled and Mukul Kulkarni.
 Upper and lower bounds for continuous non-malleable codes.
@@ -2434,6 +3435,11 @@ Continuously non-malleable codes from authenticated encryptions in 2-split-state
 \emph{Applications and Techniques in Information Security}, 34--45 (2023).
 \href{https://doi.org/10.1007/978-981-99-2264-2_3}{doi:10.1007/978-981-99-2264-2\_3}. \eprint{2023/510}.
 
+\bibitem{GJMZ}
+Sam Gunn, Nathan Ju, Fermi Ma and Mark Zhandry.
+Commitments to quantum states.
+\arx{2210.05138v2} (2022).
+
 \bibitem{HJX}
 Uffe Haagerup, Marius Junge and Quanhua Xu.
 A reduction method for noncommutative \(L_p\)-spaces and applications.
@@ -2463,11 +3469,6 @@ Continuously non-malleable codes in the split-state model from minimal assumptio
 \emph{CRYPTO 2018}, LNCS \textbf{10993}, 608--639 (2018).
 \href{https://doi.org/10.1007/978-3-319-96878-0_21}{doi:10.1007/978-3-319-96878-0\_21}. \eprint{2018/542}.
 
-\bibitem{Depth}
-Qian Peng and Peiwei Wu.
-Bounded-Depth Quantum Non-Malleable Codes against Commuting Operators.
-\href{https://github.com/zxcipo753/bounded-depth-quantum-non-malleable-codes-commuting-operators/blob/4c4ffa1eb36abe07e4d2aa1bd8644561fa508128/main.tex}{Preprint} (2026).
-
 \bibitem{Class}
 Qian Peng and Peiwei Wu.
 Continuous Split-State Non-Malleable Codes under Persistent Entanglement: Statistical Capacity and a Post-Quantum Rate Separation.
@@ -2476,7 +3477,7 @@ Zenodo (2026). \doi{10.5281/zenodo.25823447}.
 \bibitem{Single}
 Qian Peng and Peiwei Wu.
 Exact Capacities and Pure-Exponential Error for Quantum Split-State Non-Malleable Codes against Commuting Operators.
-\href{https://github.com/zxcipo753/commuting-operator-full-quantum-split-state-nmc-and-capacity/blob/50899229c920455e695f2285fa8e2c541748a838/main.tex}{Preprint} (2026).
+Zenodo (2026). \doi{10.5281/zenodo.25834184}.
 
 \bibitem{PW1}
 Qian Peng and Peiwei Wu.
@@ -2505,7 +3506,6 @@ Encyclopaedia of Mathematical Sciences 125. Springer, Berlin (2003).
 Daniele Venturi.
 Continuously non-malleable codes in three split states.
 \eprint{2026/3687}.
-\href{https://github.com/dventuri83/cnmc3-lean-public}{Model and theorem statements}.
 
 \bibitem{WT}
 Xukun Wang and Hu Tan.

@@ -12,13 +12,13 @@
       "affiliations": []
     }
   ],
-  "version": "1.1.0",
+  "version": "1.2.0",
   "publication_date": "2026-12-31",
   "upload_type": "publication",
   "publication_type": "preprint",
   "access_right": "open",
   "license": "cc-by-4.0",
-  "description": "Separated laboratories receive one encoding of a quantum message. On each live call the decoder consumes their submissions. A successful replacement allows another call, while rejection forces erasures for the rest of the record. One simulator must reproduce all decoded systems together with the untouched reference, with at most one delivery of the input and possibly entangled replacements in the other slots. For two shares we prove statistical capacity 1/(T+1) at every fixed horizon T, with a finite spatial converse and vanishing diamond error against arbitrary commuting laboratories. Every diverging horizon therefore forces the statistical rate to vanish. Under post-quantum decisional learning with errors, we construct computationally secure codes for two shares with a fresh public reference string and three shares without setup. Each family supports every polynomially bounded horizon against efficient spatial laboratories and joint tests under the corresponding uniform or quantum-advice assumption. The reduction has access to the payload length and horizon. Each family preserves arbitrary input extensions under honest decoding and achieves aggregate rate tending to one with unequal lengths. Only one share carries qubits. Equal lengths give limiting rates of one half and one third, respectively. The three-share rate also tends to one half when the two classical shares together have the length of the first. Two operator inequalities for consecutive marked prefixes reduce the comparison of a long list to extraction at one selected position. Filtering a common purification accounts for the correlation of the first seed with previously disclosed information. These statistical estimates have no dimension factor for the shared entanglement.",
+  "description": "Two separated laboratories receive one encoding of a quantum message. Each call consumes the submitted systems and reveals only whether decoding remains live. The first rejection forces erasures thereafter. A simulator must reproduce the complete record and an untouched reference with at most one delivery of the original input and potentially entangled replacements elsewhere. For every fixed positive horizon T, two-share statistical capacity is 1/(T+1). One uniform polynomial-time family attains this limit in full diamond norm against commuting laboratories. The converse uses finite spatial strategies. Assuming post-quantum decisional plain learning with errors, two equal shares carrying quantum information attain limiting rate one with a fresh uniform public reference string. One family covers every polynomial horizon, even when the public string is counted once in the rate. The proof controls the probability and the joint output of successful openings through a weighted comparison of Gram operators. Without setup, for each prescribed polynomial horizon bound a simultaneous list comparison gives two shares of limiting aggregate rate one, or one half at equal lengths when only one share carries qubits. Whether one setup-free two-share family can cover all polynomial horizons remains open. A sufficient estimate for this stronger statement implies a bound for unions of rectangles in Arthur–Merlin communication. Three shares without setup achieve aggregate rate tending to one for a single family at all polynomial horizons.",
   "keywords": [
     "non-malleable codes",
     "quantum messages",
@@ -28,13 +28,9 @@
     "quantum authentication",
     "learning with errors",
     "three-share codes without setup",
-    "quantum side information"
-  ],
-  "related_identifiers": [
-    {
-      "identifier": "https://github.com/zxcipo753/continuous-quantum-split-state-nmc-phase-transition",
-      "scheme": "url",
-      "relation": "isSupplementTo"
-    }
+    "quantum side information",
+    "quantum state commitments",
+    "two-share codes without setup",
+    "quantum-proof extraction"
   ]
 }
